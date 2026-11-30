@@ -9,7 +9,7 @@ one found.
 
 | # | Plan | Delivers | Starts when | Status |
 | --- | --- | --- | --- | --- |
-| 01 | [The home repository](2026-11-30-label-tasks-01-home-repository.md) | `JWall-Engineering/ai-automation`: the instructions, the scripts and their tests, the `/sync` skill, the setup script, the runbook | The design is approved | In progress |
+| 01 | [The home repository](2026-11-30-label-tasks-01-home-repository.md) | `JWall-Engineering/ai-automation`: the instructions, the scripts and their tests, the `/sync` skill, the setup script, the runbook | The design is approved | Done, 2026-11-30 |
 | 02 | The pilot | The eight unknowns settled, the controls audit, and the four actions run end to end in `ai-automation` | Plan 01 is merged and the owner's prerequisites are done | Not written |
 | 03 | The deploy gate and the hub | A required reviewer on the three deployment environments; the hub onboarded and the four actions run there | The owner has read the audit | Not written |
 | 04 | The remaining repositories | Every target repository prepared and synced; one action tried in each organization; issue #43 closed; follow-ups filed | Plan 03 is done | Not written |
