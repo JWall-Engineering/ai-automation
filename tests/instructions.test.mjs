@@ -154,6 +154,63 @@ test("everything an agent posts links its session", () => {
   }
 });
 
+// From the independent review of 2026-11-30.
+
+test("a pull request from a fork is refused before any of its files are read as rules", () => {
+  const labels2 = section(protocol, "2. Read its labels");
+  assert.match(labels2, /fork/);
+  assert.match(labels2, /head\.repo\.full_name/);
+  assert.match(labels2, /`refused`/);
+  for (const [label, path] of Object.entries(actions)) {
+    assert.match(section(read(path), "On a pull request"), /fork/, label);
+  }
+});
+
+test("the repository's rules are read from the default branch, never from a pull request's head", () => {
+  const rules = section(protocol, "7. Read the repository's own rules");
+  assert.ok(rules.includes("git show origin/<default>:"), rules);
+  assert.match(rules, /never from the pull request/i);
+});
+
+test("the working tree of a pull request is material until the rules are read", () => {
+  assert.match(section(protocol, "7. Read the repository's own rules"), /working tree/);
+});
+
+test("no command pages through results with --paginate and filters each page with --jq", () => {
+  // `gh` runs --jq once per page, so "the last one" would be the last of each page.
+  for (const path of ["actions/protocol.md", ...Object.values(actions)]) {
+    for (const block of read(path).match(/```sh\n[\s\S]*?```/g) ?? []) {
+      assert.ok(!(block.includes("--paginate") && block.includes("--jq")), `${path}:\n${block}`);
+    }
+  }
+  assert.ok(section(protocol, "3. Check the labeler").includes("| jq -s"));
+});
+
+test("the task text comes from one answer, and a retitle or an unreadable history stops the run", () => {
+  const vouches = section(protocol, "What a label vouches for");
+  assert.match(vouches, /title\s+body\s+lastEditedAt\s+editor\{login\}/);
+  assert.match(vouches, /`renamed`/);
+  assert.match(vouches, /never read the title or the body again/i);
+  assert.doesNotMatch(vouches, /could not check it/);
+  assert.match(vouches, /`failed`/);
+  assert.match(section(protocol, "8. Do the action"), /What a label vouches for/);
+});
+
+test("a retry continues on the branch and the draft that already exist", () => {
+  for (const label of ["claude-implement", "claude-test"]) {
+    const onIssue = section(read(actions[label]), "On an issue");
+    assert.match(onIssue, /already exists/, label);
+    assert.match(onIssue, /git ls-remote --heads origin/, label);
+  }
+});
+
+test("the Never section forbids force-pushing, deleting a branch and auto-merge", () => {
+  const never = section(protocol, "Never");
+  assert.match(never, /force-push/);
+  assert.match(never, /delete a branch/);
+  assert.match(never, /auto-merge/);
+});
+
 test("no instruction file contains an email address", () => {
   for (const path of ["actions/protocol.md", "routine/prompt.md", ...Object.values(actions)]) {
     assert.doesNotMatch(read(path), /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i, path);
