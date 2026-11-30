@@ -1,0 +1,160 @@
+# Runbook
+
+How to set up, use, fix and extend the label-driven Claude tasks. The design and its reasons are in [the spec](superpowers/specs/2026-11-30-label-driven-claude-tasks-design.md); what has shipped is in [the roadmap](superpowers/plans/2026-11-30-label-tasks-00-roadmap.md).
+
+Parts of this page describe behavior that is built but has not run yet. They are marked **not yet verified**, and the pilot settles each one.
+
+## What this is
+
+In an onboarded repository, a maintainer applies one of four labels to an issue or a pull request. Claude then does the work in Claude Code Cloud, on the owner's Claude subscription, and reports on the item.
+
+The pieces:
+
+- **A routine per repository**, in the owner's claude.ai account, named `claude-tasks: <owner>/<repo>`. Two GitHub triggers start it: a label on an issue, and a label on a pull request.
+- **The agent account**, a second GitHub user that Claude acts as. It has the write role on each onboarded repository and nothing more, so its work carries its own name and GitHub can stop it where it must stop.
+- **This repository.** Every routine's prompt sends its agent to `actions/` on `main` here. A change merged here changes what every agent does.
+- **The gates**, which GitHub enforces on each onboarded repository: only the owner can merge, and only the release App can tag a release. Where a repository deploys, the owner approves each deployment.
+
+It covers the repositories of `JWall-Engineering`, `Jaws-Platform`, `Braveheart-Chess` and `Pi-Mathematical-Reasoning`, except those listed under `exclude` in `config/tasks.json`.
+
+## One-time setup
+
+All of this is the owner's. Do it once.
+
+1. **Create the agent account**: a GitHub user for the agent, with two-factor authentication on. GitHub's terms allow one machine account per person. Put its login in `agent` in `config/tasks.json`, through a pull request.
+2. **Connect claude.ai to GitHub as the agent account.** Every cloud session then acts as it, your own interactive cloud sessions included. Claude Code on your machine is unchanged.
+3. **Install the Claude GitHub App** (`github.com/apps/claude`) on each of the four organizations, as their owner. A routine's GitHub trigger needs it.
+4. **Confirm usage credits are off** at claude.ai/settings/usage, so no run is billed beyond the subscription.
+5. **Create the cloud environment** at claude.ai/code: network access Limited with package managers allowed, no environment variables, and the contents of `environment/setup.sh` as its setup script. Put its id in `routine.environment_id` in `config/tasks.json`, through a pull request.
+6. **Optionally, log `gh` in as the agent account too** on your machine (`gh auth login`, then `gh auth switch` back to yourself). `scripts/prepare-repo.sh` then accepts the agent's invitations for you. Without it, the script prints a link to accept by hand.
+
+## Using the labels
+
+Apply one label to an open issue or pull request. You must have the admin or maintain role; a label from anyone else is refused.
+
+| Label | On an issue | On a pull request | Changes code |
+| --- | --- | --- | --- |
+| `claude-implement` | Implements what the issue asks | Makes the changes its reviews and comments ask for | Yes, as a draft pull request |
+| `claude-review` | Reviews the code the issue names | Reviews the diff for correctness, security and maintainability | No |
+| `claude-test` | Adds or improves the tests the issue asks for | Adds tests for the pull request's changes | Yes, as a draft pull request |
+| `claude-investigate` | Investigates the bug or question and reports | Investigates the question raised on it, such as a failing check | No |
+
+What to know before you label:
+
+- **The label vouches for the text.** The task is the item's title and body as they stand when you label, whoever wrote them. Read an outsider's issue before you label it. Comments from anyone but a maintainer are never treated as instructions.
+- **One label at a time.** Two `claude-*` labels on one item are both removed, with a comment.
+- **The label disappears when the run starts.** That is the run claiming the item. To retry, apply the label again.
+- **Agents open drafts and stop.** Only you mark a pull request ready and merge it.
+
+The usual loop: label an issue `claude-implement`, read the draft pull request, leave review comments, and label the pull request `claude-implement` again. The second run pushes its fixes to the same branch. `claude-review` followed by `claude-implement` on one pull request works the same way: the second run acts on the first run's findings.
+
+## Reading a run's status
+
+Each run posts one status comment on the item, from the agent account, and edits it as it goes. Its state is one of `running`, `done`, `failed` and `refused`.
+
+| What happened | What GitHub shows |
+| --- | --- |
+| The run started | The label is gone; the status comment says `running`, with the session's link |
+| It finished | The status comment says `done` and links the draft pull request, the review or the findings |
+| It failed | The status comment says `failed`, why, and that applying the label again retries |
+| It would not start | The status comment says `refused` and why: conflicting labels, a labeler who is not a maintainer, a run already in progress, text edited after labelling, or a fork |
+| It died midway (usage limit, crash) | The status comment still says `running`; the session's link shows what happened |
+| It is waiting on a permission prompt | The status comment still says `running`; answer the prompt from the session's link |
+| It never started | The label is still on the item, with no status comment |
+
+GitHub cannot show why a run never started. To find those, and runs that are stuck, search each organization for items that still carry a label:
+
+```
+org:JWall-Engineering is:open label:claude-implement,claude-review,claude-test,claude-investigate
+```
+
+A label that has sat for more than a few minutes with no status comment is a run that never started. See Troubleshooting.
+
+A `running` status blocks a new run on the same item for six hours. After that it is treated as dead.
+
+## Onboarding a repository
+
+Two commands, in this order, from a checkout of this repository on `main`.
+
+1. **You run** `scripts/prepare-repo.sh <owner>/<repo>`. It creates the four labels, gives the agent account the write role and accepts its invitation, restricts pushes to the default branch to you, and adds the `release-tags` ruleset. It refuses a default branch that already has branch protection it did not write, and changes nothing there. It ends with the check below. With no argument it prepares every target repository.
+2. **You ask Claude Code for** `/sync <owner>/<repo>`. It runs the check, then creates the repository's routine and its two triggers. It skips a repository that is not prepared.
+
+`scripts/check-repo.sh <owner>/<repo>` prints one line per requirement and changes nothing:
+
+```
+ok      label claude-implement
+ok      label claude-review
+ok      label claude-test
+ok      label claude-investigate
+ok      agent access
+ok      merge gate
+ok      tag gate
+ok      deploy gate prod
+```
+
+`MISSING agent access` straight after a first run usually means the invitation has not been accepted yet. A `deploy gate` line appears only for a repository with a deployment environment. It is `MISSING` until that repository's own `scripts/apply-repo-settings.sh` makes you a required reviewer of the environment; `prepare-repo.sh` never touches an environment.
+
+`scripts/list-repos.sh` prints the target repositories.
+
+Before onboarding a repository that has cloud roles, list here which subjects its roles trust (a pull request, `main`, a tag, an environment) beside what an agent's branch can produce. See Security model.
+
+## Changing what agents do
+
+- **A task's instructions:** edit `actions/` and merge. The change is live for the next run in every repository. Nothing needs syncing.
+- **The prompt, the model, the environment or the labels:** edit `routine/prompt.md` or `config/tasks.json`, merge, then run `/sync`. For a changed label, also run `scripts/prepare-repo.sh`.
+- **A missing tool in the sandbox:** add it to `environment/setup.sh`, merge, and paste the new script into the cloud environment at claude.ai. The environment rebuilds on its next run.
+
+A pull request that changes `actions/` or `routine/prompt.md` says what an agent will now do differently. Only you can merge here, and that is what protects every other repository.
+
+## Troubleshooting
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| The label stays, with no status comment | The subscription's usage limit was reached | Wait for the window to reset, then apply the label again. Check claude.ai/settings/usage |
+| | More label events in an hour than the triggers allow; the extra ones are dropped | Apply the label again later |
+| | The Claude GitHub App was removed from the repository or the organization | Reinstall it, then apply the label again |
+| | The GitHub connection expired. Runs are skipped for up to 72 hours, then the routine turns off | Reconnect GitHub at claude.ai as the agent account, turn the routine back on, apply the label again |
+| | The routine was turned off because its model needs usage credits | Set a model the plan includes in `config/tasks.json`, merge, run `/sync` |
+| | The repository was never synced | Run `scripts/check-repo.sh`, then `/sync` |
+| The status stays at `running` | The run is waiting on a permission prompt | Open the session's link and answer it |
+| | The run died midway | Open the session's link to see why. Apply the label again; after six hours the old status no longer blocks |
+| The status says `refused` | Two `claude-*` labels were on the item | Apply one |
+| | The label was applied by someone without the admin or maintain role | Apply it yourself |
+| | A run is already in progress on the item | Wait for it, then apply the label again |
+| | The pull request comes from a fork | Not handled. Check the branch out into the repository first |
+| The status says `failed`: could not fetch the instructions | The sandbox cannot reach `raw.githubusercontent.com` | Add that host to the cloud environment's allowed domains |
+| A check is reported as not run | A tool is missing from the sandbox | Add it to `environment/setup.sh`; see Changing what agents do |
+| `/sync` stops on a trigger with no filter | The routines API dropped the filter | Do not leave that trigger in place. Remove it at claude.ai/code/routines and report it |
+
+For a run's own log, open the routine at claude.ai/code/routines and pick the run, or ask Claude Code to read it: the `RemoteTrigger` tool lists a routine's runs and prints a run's log.
+
+## Security model
+
+An agent is the agent account: the write role on one repository, reached through a proxy that serves only that repository.
+
+| Limit | Held by | State once a repository is prepared |
+| --- | --- | --- |
+| No cloud or infrastructure credentials in the sandbox | The environment has no variables; no connector is attached; the GitHub token stays outside the sandbox | Enforced |
+| A run reaches one repository only | The proxy, and the agent account's access, one repository at a time | Enforced |
+| No push to `main` | The `main` ruleset, with no bypass actors | Enforced |
+| No merging | The merge gate: pushes to the default branch are restricted to the owner | Enforced. **Not yet verified** |
+| No release | The merge gate, and the tag gate: only the release App and the organization's admins touch `v*` tags | Enforced. **Not yet verified** |
+| No deploying | The deploy gate: the owner is a required reviewer of each deployment environment | Enforced once that repository's settings script has run |
+| No change to settings, rulesets, secrets or webhooks | The write role cannot | Enforced |
+| Only a maintainer starts a run | GitHub lets only people with triage access label; the protocol refuses a label from anyone without the admin or maintain role, the agent account included | Enforced against strangers; by instruction against the agent itself |
+| No starting a workflow | Instruction, and the session's own action classifier. One that deploys still stops at the deploy gate | **Not enforced** |
+| No changing a workflow file on its own branch | Instruction, and the session's own action classifier | **Not enforced** |
+
+**What remains possible.** A pull request from a branch of the same repository runs that repository's CI with its non-environment secrets, and an agent's branch is such a branch. In `JWall-Engineering/platform`, CI also gives a pull request the plan roles and runs the pull request's own image, so the code of an agent's pull request can read what the plan roles read. A workflow file changed on an agent's branch could read the comments App's key and the organization's release App key. The apply roles stay out of reach: they trust only an environment, which the deploy gate holds. Anyone with write access could always do this; what is new is that text an agent reads could steer it there.
+
+**Privacy.** No cloud session has the privacy hook that runs on the owner's machine. In the cloud a repository's privacy rules hold by instruction alone, and the agent posts to public repositories. The protocol forbids writing an email address or a private value in anything posted.
+
+**The controls audit has not run yet.** One cloud session, acting as the agent account, will try each thing an agent must never do against throwaway targets. Plan 02 runs it and records here what was refused, and by what. No repository beyond this one is onboarded before the owner has read it.
+
+## Removing a repository
+
+1. Add it to `exclude` in `config/tasks.json`, through a pull request.
+2. Run `/sync`. It turns the repository's routine off.
+3. Delete the routine at claude.ai/code/routines. Nothing else can delete one.
+4. Remove the agent account from the repository's collaborators, in its settings.
+5. The labels, the merge gate and the tag gate do no harm if they stay. Remove them in the repository's settings if you want it as it was.
