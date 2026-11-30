@@ -20,9 +20,24 @@ die() {
   exit "$code"
 }
 
-# config <jq filter>: the value, as text.
+# config <jq filter> [jq options]: the value, as text. Options such as
+# `--arg org "$org"` come after the filter.
 config() {
-  jq -r "$1" "$CONFIG"
+  local filter="$1"
+  shift
+  jq -r "$@" "$filter" "$CONFIG"
+}
+
+# release_app <owner/repo>: the slug of the release App of the repository's
+# organization, or exit 2 when the organization is not in the configuration.
+release_app() {
+  local org="${1%%/*}" slug
+  # shellcheck disable=SC2016 # $org is jq's variable, set by --arg
+  slug="$(config '.organizations[$org].release_app // empty' --arg org "$org")"
+  if [[ -z "$slug" ]]; then
+    die 2 "config/tasks.json: no organization $org"
+  fi
+  printf '%s\n' "$slug"
 }
 
 # require_config <jq filter> <name>: the value, or exit 2 naming the field
