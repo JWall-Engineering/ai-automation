@@ -7,3 +7,5 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/JWall-Engineering/ai-automation/blob/main/LICENSE)
 
 Label-driven Claude tasks for every repository JWall Engineering owns. Apply `claude-implement`, `claude-review`, `claude-test` or `claude-investigate` to an issue or a pull request, and Claude does the work in Claude Code Cloud and reports back on it. This repository holds what the agents are told, the scripts that prepare a repository, and the runbook.
+
+Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md); the rules for coding agents are in [AGENTS.md](AGENTS.md).
