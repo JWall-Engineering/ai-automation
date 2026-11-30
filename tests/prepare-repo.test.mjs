@@ -84,6 +84,51 @@ test("prepares a bare repository: labels, access, the invitation, both gates, th
   assert.equal(JSON.parse(ruleset.stdin).bypass_actors[0].actor_id, APP_ID);
 });
 
+test("writes both gates before it gives the agent access", () => {
+  const made = prepare(bare()).calls.map(joined);
+  const access = made.indexOf(`api -X PUT repos/${REPO}/collaborators/the-agent -f permission=push`);
+  const mergeGate = made.indexOf(`api -X PUT repos/${REPO}/branches/main/protection --input -`);
+  const tagGate = made.indexOf(`api -X POST repos/${REPO}/rulesets --input -`);
+  assert.ok(access > -1 && mergeGate > -1 && tagGate > -1, made.join("\n"));
+  assert.ok(mergeGate < access, "the agent got access before the merge gate existed");
+  assert.ok(tagGate < access, "the agent got access before the tag gate existed");
+});
+
+test("a refused merge gate leaves the agent without access", () => {
+  const responses = [
+    ...listing(REPO),
+    { match: `^api -X PUT repos/${REPO}/branches/main/protection`, stderr: "gh: Upgrade to GitHub Pro (HTTP 403)", exit: 1 },
+    { match: `^api repos/${REPO}/rulesets --paginate$`, once: true, stdout: "[]" },
+    ...preparedRepo({ protection: notFound }),
+    ...changes(),
+  ];
+  const result = prepare(responses);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Acme\/app/);
+  assert.ok(!result.calls.some((call) => joined(call).includes("/collaborators/")), "access was given with no merge gate");
+  assert.ok(!result.calls.some((call) => joined(call).includes("repository_invitations")));
+});
+
+test("a refused tag gate leaves the agent without access", () => {
+  const responses = [
+    ...listing(REPO),
+    { match: `^api -X POST repos/${REPO}/rulesets`, stderr: "gh: Validation Failed (HTTP 422)", exit: 1 },
+    { match: `^api repos/${REPO}/rulesets --paginate$`, once: true, stdout: "[]" },
+    ...preparedRepo({ protection: notFound }),
+    ...changes(),
+  ];
+  const result = prepare(responses);
+  assert.equal(result.status, 1);
+  assert.ok(!result.calls.some((call) => joined(call).includes("/collaborators/")), "access was given with no tag gate");
+});
+
+test("a release App GitHub does not have stops the run before anything changes", () => {
+  const result = prepare([...listing(REPO), ...preparedRepo({ protection: notFound, app: notFound }), ...changes()]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /acme-releases/);
+  assert.deepEqual(result.calls.filter(changing).map(joined), []);
+});
+
 test("accepts only this repository's invitation, and uses the agent's token for nothing else", () => {
   const result = prepare(bare());
   const asAgent = result.calls.filter((call) => call.token === "agent-token").map(joined);
@@ -172,7 +217,22 @@ test("stops at the first repository gh fails on, names it, and prepares none aft
   assert.ok(!result.calls.some((call) => joined(call).includes("/protection --input")));
 });
 
-test("a read that fails partway stops the run before the gates are written", () => {
+test("a read that fails while looking stops the run before anything is changed", () => {
+  const responses = [
+    ...listing(REPO),
+    { match: `^api repos/${REPO}/rulesets --paginate$`, stderr: "gh: API rate limit exceeded (HTTP 403)", exit: 1 },
+    ...preparedRepo({ protection: notFound }),
+    ...changes(),
+  ];
+  const result = prepare(responses);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /rate limit/);
+  assert.deepEqual(result.calls.filter(changing).map(joined), []);
+});
+
+test("a read that fails after the gates stops the run there, and it does not carry on to the check", () => {
+  // The invitation list is read inside prepare(), in a command substitution.
+  // If `set -e` were off in there, the run would carry on to the closing check.
   const responses = [
     ...listing(REPO),
     { match: "^api user/repository_invitations --paginate$", stderr: "gh: API rate limit exceeded (HTTP 403)", exit: 1 },
@@ -184,8 +244,9 @@ test("a read that fails partway stops the run before the gates are written", () 
   assert.equal(result.status, 1);
   assert.match(result.stderr, /rate limit/);
   const made = result.calls.map(joined);
-  assert.ok(!made.some((call) => call.includes("/protection --input")), "the merge gate was written after a failed read");
-  assert.ok(!made.some((call) => call.includes("/rulesets --input")), "the tag gate was written after a failed read");
+  assert.ok(made.some((call) => call.includes("/protection --input")), "the gates come before the agent's access");
+  assert.ok(!made.some((call) => call.includes("/environments")), "the run carried on to the closing check");
+  assert.ok(!result.stdout.includes("agent access"), result.stdout);
 });
 
 test("a label that cannot be created stops the run and names the label", () => {

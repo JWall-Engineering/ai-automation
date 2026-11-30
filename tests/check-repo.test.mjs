@@ -34,7 +34,10 @@ const unprepared = [
   ["no labels", { labels: "[]" }, "label claude-implement", 4],
   ["one label absent", { labels: JSON.stringify([{ name: "claude-implement" }, { name: "claude-review" }, { name: "claude-test" }]) }, "label claude-investigate"],
   ["the agent with read access", { permission: JSON.stringify({ permission: "read" }) }, "agent access"],
-  ["the agent with admin access", { permission: JSON.stringify({ permission: "admin" }) }, "agent access"],
+  ["the agent with admin access", { permission: JSON.stringify({ permission: "admin", role_name: "admin" }) }, "agent access"],
+  // GitHub's legacy `permission` field reports the maintain role as "write"; only `role_name` tells them apart.
+  ["the agent with the maintain role", { permission: JSON.stringify({ permission: "write", role_name: "maintain" }) }, "agent access"],
+  ["the agent with the triage role", { permission: JSON.stringify({ permission: "read", role_name: "triage" }) }, "agent access"],
   ["the agent not a collaborator", { permission: notFound }, "agent access"],
   ["no branch restriction", { restrictions: notFound }, "merge gate"],
   ["a second person allowed to push", { restrictions: JSON.stringify({ users: [{ login: "the-owner" }, { login: "someone" }], teams: [], apps: [] }) }, "merge gate"],
