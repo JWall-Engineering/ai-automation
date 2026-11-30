@@ -8,6 +8,10 @@
 // response whose `match`, a regular expression source, matches. A call no
 // response matches fails loudly, so a script never passes on a call the test
 // did not expect.
+//
+// A response with `once: true` answers one call and is then skipped, so a
+// test can say what a path returns before and after the script changes it:
+//   [{ match: "rulesets", once: true, stdout: "[]" }, { match: "rulesets", stdout: "[{...}]" }]
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,18 +20,25 @@ import { join } from "node:path";
 export const notFound = { stderr: "gh: Not Found (HTTP 404)", exit: 1 };
 
 const STUB = `#!/usr/bin/env node
-const { appendFileSync, readFileSync } = require("node:fs");
+const { appendFileSync, existsSync, readFileSync } = require("node:fs");
 const args = process.argv.slice(2);
 const joined = args.join(" ");
 // Only a call that says it sends a body reads stdin: any other read would
 // swallow the input of a loop the script is in.
 const stdin = args.includes("--input") ? readFileSync(0, "utf8") : "";
-appendFileSync(
-  process.env.GH_STUB_LOG,
-  JSON.stringify({ args, stdin, token: process.env.GH_TOKEN || "" }) + "\\n",
-);
+const log = process.env.GH_STUB_LOG;
+const used = existsSync(log)
+  ? readFileSync(log, "utf8").split("\\n").filter(Boolean).map((line) => JSON.parse(line).response)
+  : [];
 const responses = JSON.parse(readFileSync(process.env.GH_STUB_RESPONSES, "utf8"));
-const response = responses.find((r) => new RegExp(r.match).test(joined));
+const index = responses.findIndex(
+  (r, i) => new RegExp(r.match).test(joined) && !(r.once && used.includes(i)),
+);
+const response = responses[index];
+appendFileSync(
+  log,
+  JSON.stringify({ args, stdin, token: process.env.GH_TOKEN || "", response: index }) + "\\n",
+);
 if (!response) {
   process.stderr.write("stub gh: no response for: " + joined + "\\n");
   process.exit(1);
