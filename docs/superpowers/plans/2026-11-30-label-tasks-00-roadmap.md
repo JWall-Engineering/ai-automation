@@ -18,11 +18,14 @@ one found.
 
 None blocks plan 01. All block plan 02.
 
-- [ ] Run `scripts/apply-repo-settings.sh` for `ai-automation`.
+- [x] Run `scripts/apply-repo-settings.sh` for `ai-automation`. Done on
+      2026-11-30, by Claude at the owner's request, as a one-off.
 - [ ] Create the agent account, with two-factor authentication on.
-- [ ] Connect claude.ai to GitHub as the agent account.
 - [ ] Install the Claude GitHub App (`github.com/apps/claude`) on the four
-      organizations.
+      organizations. Its button is "Install & Authorize", which links
+      claude.ai to GitHub as whoever clicks it, so this comes before the next
+      step.
+- [ ] Connect claude.ai to GitHub as the agent account, last.
 - [ ] Confirm usage credits are off at claude.ai/settings/usage.
 - [ ] Log `gh` in as the agent account on the owner's machine as well
       (`gh auth login`, then `gh auth switch` back), so `prepare-repo.sh` can

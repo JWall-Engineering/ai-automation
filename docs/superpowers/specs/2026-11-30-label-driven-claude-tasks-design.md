@@ -318,7 +318,9 @@ exists.
 - **Environment:** the shared one. No environment variables.
 - **Triggers:** `issues.labeled` filtered on `issue.labels`, and
   `pull_request.labeled` (plus its draft form) filtered on `pr.labels`, each
-  `FILTER_OP_IN` the four label names.
+  `FILTER_OP_IN` the four label names. The pull request trigger has a second
+  clause, `pr.author` in the owner and the agent account: a run begins in the
+  pull request's own files, so a stranger's pull request never starts one.
 
 The prompt is short on purpose. `RemoteTrigger` is a tool a model calls, so a
 long prompt would have to be written out once per repository on every change.
@@ -408,8 +410,10 @@ Applying a label is a maintainer saying "do this". So the task is:
 - On a pull request whose branch is already `claude/…`: push to that branch.
   This is the loop of issue, draft, the owner's review, label again.
 - On any other pull request: branch from its head and open a draft pull
-  request into its branch. A pull request from a fork is refused with a
-  comment.
+  request into its branch.
+
+The protocol refuses a pull request from a fork in every action, before
+anything is read from it.
 
 The pull request's title and body follow the repository's rules. Its
 verification section lists each validation command the repository names, with
@@ -427,10 +431,11 @@ a suggested next step. It creates no branch.
 
 Two commands, in order.
 
-1. **The owner runs `scripts/prepare-repo.sh <owner>/<repo>`.** It creates or
-   updates the four labels, invites the agent account with the write role and
-   accepts the invitation, applies the merge gate and the tag gate, and ends
-   by running `check-repo.sh`. It accepts the invitation with the agent
+1. **The owner runs `scripts/prepare-repo.sh <owner>/<repo>`.** It looks before
+   it changes anything, creates or updates the four labels, applies the merge
+   gate and the tag gate, and only then invites the agent account with the
+   write role and accepts the invitation, so the agent never holds access
+   without both gates. It ends by running `check-repo.sh`. It accepts the invitation with the agent
    account's own `gh` login on the owner's machine; without one, it prints the
    link for the owner to accept by hand. With no argument it covers every
    target repository.
@@ -507,12 +512,14 @@ through a proxy that serves only that repository.
 | A run reaches one repository only | The proxy; the agent account's access, one repository at a time | Enforced |
 | No push to `main` | The `main` ruleset, no bypass actors | Enforced |
 | No merging | The merge gate | Enforced |
-| No release | The merge gate (a release pull request is a merge) and the tag gate | Enforced |
+| No release | The merge gate (a release pull request is a merge) and the tag gate | Enforced for `v*` tags; a release under another tag name is not blocked |
+| A stranger's pull request never starts a run | The pull request trigger's `pr.author` clause; the protocol also refuses a fork | Enforced by the trigger |
 | No deploying | The deploy gate on the three environments; apply roles trust only those environments | Enforced once the three settings scripts have run |
 | No change to settings, rulesets, secrets or webhooks | The write role cannot | Enforced |
 | Only a maintainer triggers | GitHub lets only people with triage access label, and the agent account has it. The protocol refuses a label the agent account applied | Enforced against strangers; by instruction against the agent itself |
 | No starting a workflow | Instruction and auto mode. The write role can run workflows; one that deploys still stops at the deploy gate | **Not enforced** |
 | No changing a workflow file on its own branch | Instruction and auto mode. The App has `workflows: write` | **Not enforced** |
+| No push to a branch a person made, and no force-push | Instruction and auto mode. The write role can push to any branch a rule does not protect | **Not enforced** |
 
 **CI and OIDC, reviewed.** A pull request from a branch of the same repository
 runs that repository's CI with its non-environment secrets, and an agent's
@@ -556,11 +563,28 @@ claude.ai/settings/usage, and after the pilot that the usage page shows no
 metered charge. A run that hits the limit stops; the next ones do not start
 until the window resets.
 
+### Changed after the review of 2026-11-30
+
+An independent review of the built repository found that a run started on a
+pull request trusted that pull request's own files. Four things changed:
+
+- The pull request trigger fires only for pull requests the owner or the agent
+  account opened, and the protocol refuses a fork in every action.
+- An agent reads a repository's rules from the default branch, never from the
+  pull request it was started on.
+- The task's title and body come from one query and are never read again; a
+  retitle by someone who is not a maintainer stops the run, and so does an
+  item that cannot be read.
+- `prepare-repo.sh` gives the agent access last, after both gates, and
+  `check-repo.sh` reads `role_name`, since GitHub's `permission` field reports
+  the maintain role as write.
+
 ## Rollout
 
-0. **The owner's prerequisites.** Create the agent account. Connect claude.ai
-   to GitHub as that account. Install the Claude GitHub App on the four
-   organizations. Confirm usage credits are off.
+0. **The owner's prerequisites.** Create the agent account. Install the
+   Claude GitHub App on the four organizations, then connect claude.ai to
+   GitHub as the agent account: installing links claude.ai to whoever clicks,
+   so the connection comes last. Confirm usage credits are off.
 1. **Build the home repository.** The agent creates it from the template and
    lands the instructions, the scripts and their tests, the skill and the
    runbook through pull requests. The owner runs its settings script and

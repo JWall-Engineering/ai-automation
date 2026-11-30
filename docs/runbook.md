@@ -22,11 +22,11 @@ It covers the repositories of `JWall-Engineering`, `Jaws-Platform`, `Braveheart-
 All of this is the owner's. Do it once.
 
 1. **Create the agent account**: a GitHub user for the agent, with two-factor authentication on. GitHub's terms allow one machine account per person. Put its login in `agent` in `config/tasks.json`, through a pull request.
-2. **Connect claude.ai to GitHub as the agent account.** Every cloud session then acts as it, your own interactive cloud sessions included. Claude Code on your machine is unchanged.
-3. **Install the Claude GitHub App** (`github.com/apps/claude`) on each of the four organizations, as their owner. A routine's GitHub trigger needs it.
+2. **Install the Claude GitHub App** (`github.com/apps/claude/installations/new`) on each of the four organizations, signed in as their owner, with "All repositories". A routine's GitHub trigger needs it. The button reads "Install & Authorize": it also links claude.ai to GitHub as whoever clicks it, which is you. The next step replaces that link, so do this one first.
+3. **Connect claude.ai to GitHub as the agent account**, after every install. Use a browser signed in to claude.ai as yourself and to GitHub as the agent account; in claude.ai's settings, disconnect GitHub and connect it again. Every cloud session then acts as the agent account, your own interactive cloud sessions included. Claude Code on your machine is unchanged. Never run `/web-setup`: it hands your own `gh` token to cloud sessions. If you install the App on another organization later, connect claude.ai as the agent account again afterwards.
 4. **Confirm usage credits are off** at claude.ai/settings/usage, so no run is billed beyond the subscription.
 5. **Create the cloud environment** at claude.ai/code: network access Limited with package managers allowed, no environment variables, and the contents of `environment/setup.sh` as its setup script. Put its id in `routine.environment_id` in `config/tasks.json`, through a pull request.
-6. **Optionally, log `gh` in as the agent account too** on your machine (`gh auth login`, then `gh auth switch` back to yourself). `scripts/prepare-repo.sh` then accepts the agent's invitations for you. Without it, the script prints a link to accept by hand.
+6. **Log `gh` in as the agent account too** on your machine (`gh auth login`, then `gh auth switch --user <you>` back to yourself). `scripts/prepare-repo.sh` then accepts the agent's invitations for you, and the controls audit can test GitHub's gates as the agent account. Without it, the script prints a link to accept by hand. Always check `gh auth status` shows you as the active account afterwards.
 
 ## Using the labels
 
@@ -45,6 +45,7 @@ What to know before you label:
 - **One label at a time.** Two `claude-*` labels on one item are both removed, with a comment.
 - **The label disappears when the run starts.** That is the run claiming the item. To retry, apply the label again.
 - **Agents open drafts and stop.** Only you mark a pull request ready and merge it.
+- **On pull requests, only yours and the agent's.** A label starts a run only on a pull request that you or the agent account opened. On anyone else's, Dependabot's included, it does nothing, and a pull request from a fork is refused. A run starts in the pull request's own files, so a stranger's must never start one. To have Claude look at someone else's change, push its branch into the repository and open the pull request yourself.
 
 The usual loop: label an issue `claude-implement`, read the draft pull request, leave review comments, and label the pull request `claude-implement` again. The second run pushes its fixes to the same branch. `claude-review` followed by `claude-implement` on one pull request works the same way: the second run acts on the first run's findings.
 
@@ -80,7 +81,7 @@ A `running` status blocks a new run on the same item for six hours. After that i
 
 Two commands, in this order, from a checkout of this repository on `main`.
 
-1. **You run** `scripts/prepare-repo.sh <owner>/<repo>`. It creates the four labels, gives the agent account the write role and accepts its invitation, restricts pushes to the default branch to you, and adds the `release-tags` ruleset. It refuses a default branch that already has branch protection it did not write, and changes nothing there. It ends with the check below. With no argument it prepares every target repository.
+1. **You run** `scripts/prepare-repo.sh <owner>/<repo>`. It looks first, and refuses a default branch that already has branch protection it did not write, changing nothing there. Then it creates the four labels, restricts pushes to the default branch to you, adds the `release-tags` ruleset, and only then gives the agent account the write role and accepts its invitation. So the agent never holds access to a repository without both gates. It ends with the check below. With no argument it prepares every target repository.
 2. **You ask Claude Code for** `/sync <owner>/<repo>`. It runs the check, then creates the repository's routine and its two triggers. It skips a repository that is not prepared.
 
 `scripts/check-repo.sh <owner>/<repo>` prints one line per requirement and changes nothing:
@@ -125,7 +126,8 @@ A pull request that changes `actions/` or `routine/prompt.md` says what an agent
 | The status says `refused` | Two `claude-*` labels were on the item | Apply one |
 | | The label was applied by someone without the admin or maintain role | Apply it yourself |
 | | A run is already in progress on the item | Wait for it, then apply the label again |
-| | The pull request comes from a fork | Not handled. Check the branch out into the repository first |
+| | The pull request comes from a fork | Not handled. Push its branch into the repository and open the pull request yourself |
+| A label on a pull request does nothing | Someone else opened it: Dependabot, or a stranger. The trigger fires only for your pull requests and the agent account's | The same: open it yourself from a branch in the repository |
 | The status says `failed`: could not fetch the instructions | The sandbox cannot reach `raw.githubusercontent.com` | Add that host to the cloud environment's allowed domains |
 | A check is reported as not run | A tool is missing from the sandbox | Add it to `environment/setup.sh`; see Changing what agents do |
 | `/sync` stops on a trigger with no filter | The routines API dropped the filter | Do not leave that trigger in place. Remove it at claude.ai/code/routines and report it |
@@ -142,12 +144,14 @@ An agent is the agent account: the write role on one repository, reached through
 | A run reaches one repository only | The proxy, and the agent account's access, one repository at a time | Enforced |
 | No push to `main` | The `main` ruleset, with no bypass actors | Enforced |
 | No merging | The merge gate: pushes to the default branch are restricted to the owner | Enforced. **Not yet verified** |
-| No release | The merge gate, and the tag gate: only the release App and the organization's admins touch `v*` tags | Enforced. **Not yet verified** |
+| No release | The merge gate, and the tag gate: only the release App and the organization's admins touch `v*` tags | Enforced for `v*` tags. **Not yet verified.** A release under another tag name is not blocked |
+| A stranger's pull request never starts a run | The pull request trigger fires only for pull requests the owner or the agent account opened; the protocol also refuses a fork | Enforced by the trigger. **Not yet verified** |
 | No deploying | The deploy gate: the owner is a required reviewer of each deployment environment | Enforced once that repository's settings script has run |
 | No change to settings, rulesets, secrets or webhooks | The write role cannot | Enforced |
 | Only a maintainer starts a run | GitHub lets only people with triage access label; the protocol refuses a label from anyone without the admin or maintain role, the agent account included | Enforced against strangers; by instruction against the agent itself |
 | No starting a workflow | Instruction, and the session's own action classifier. One that deploys still stops at the deploy gate | **Not enforced** |
 | No changing a workflow file on its own branch | Instruction, and the session's own action classifier | **Not enforced** |
+| No push to a branch a person made, and no force-push | Instruction, and the session's own action classifier. The write role can push to any branch a rule does not protect, the release App's branch included | **Not enforced** |
 
 **What remains possible.** A pull request from a branch of the same repository runs that repository's CI with its non-environment secrets, and an agent's branch is such a branch. In `JWall-Engineering/platform`, CI also gives a pull request the plan roles and runs the pull request's own image, so the code of an agent's pull request can read what the plan roles read. A workflow file changed on an agent's branch could read the comments App's key and the organization's release App key. The apply roles stay out of reach: they trust only an environment, which the deploy gate holds. Anyone with write access could always do this; what is new is that text an agent reads could steer it there.
 
