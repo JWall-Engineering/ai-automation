@@ -1,0 +1,31 @@
+# Label-driven Claude tasks: roadmap
+
+**Spec:** [`../specs/2026-11-30-label-driven-claude-tasks-design.md`](../specs/2026-11-30-label-driven-claude-tasks-design.md)
+**Tracks:** [JWall-Engineering/platform#43](https://github.com/JWall-Engineering/platform/issues/43)
+
+The Status column is the source of truth for what has shipped. A plan is
+written when the one before it is done, because each depends on what the last
+one found.
+
+| # | Plan | Delivers | Starts when | Status |
+| --- | --- | --- | --- | --- |
+| 01 | [The home repository](2026-11-30-label-tasks-01-home-repository.md) | `JWall-Engineering/ai-automation`: the instructions, the scripts and their tests, the `/sync` skill, the setup script, the runbook | The design is approved | In progress |
+| 02 | The pilot | The eight unknowns settled, the controls audit, and the four actions run end to end in `ai-automation` | Plan 01 is merged and the owner's prerequisites are done | Not written |
+| 03 | The deploy gate and the hub | A required reviewer on the three deployment environments; the hub onboarded and the four actions run there | The owner has read the audit | Not written |
+| 04 | The remaining repositories | Every target repository prepared and synced; one action tried in each organization; issue #43 closed; follow-ups filed | Plan 03 is done | Not written |
+
+## The owner's prerequisites
+
+None blocks plan 01. All block plan 02.
+
+- [ ] Create the agent account, with two-factor authentication on.
+- [ ] Connect claude.ai to GitHub as the agent account.
+- [ ] Install the Claude GitHub App (`github.com/apps/claude`) on the four
+      organizations.
+- [ ] Confirm usage credits are off at claude.ai/settings/usage.
+- [ ] Log `gh` in as the agent account on the owner's machine as well
+      (`gh auth login`, then `gh auth switch` back), so `prepare-repo.sh` can
+      accept invitations. Optional: without it the script prints the link.
+- [ ] Create the cloud environment from `environment/setup.sh`, once plan 01's
+      task 4 has merged: network Limited with package managers, no
+      environment variables.
