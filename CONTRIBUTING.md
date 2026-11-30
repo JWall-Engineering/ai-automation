@@ -40,7 +40,7 @@ commitlint enforces this: `@commitlint/config-conventional` plus the local rules
 
 ### Types
 
-`feat`, `fix`, `perf`, `revert`, `docs`, `refactor`, `test`, `build`, `ci`, `style`, `chore`. The set is the same in every repository; see the [repository conventions](https://github.com/jwallace145/repository-template/blob/main/repository-conventions.md#types) for what each is for.
+`feat`, `fix`, `perf`, `revert`, `docs`, `refactor`, `test`, `build`, `ci`, `style`, `chore`. The set is the same in every repository; see the [repository conventions](https://github.com/JWall-Engineering/repository-template/blob/main/repository-conventions.md#types) for what each is for.
 
 ### Scopes
 

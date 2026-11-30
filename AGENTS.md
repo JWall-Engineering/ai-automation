@@ -1,6 +1,6 @@
 # Rules for coding agents
 
-This file restates the repository conventions for coding agents. The human-facing version, with setup details, is [CONTRIBUTING.md](CONTRIBUTING.md); the full standard is the [repository conventions](https://github.com/jwallace145/repository-template/blob/main/repository-conventions.md).
+This file restates the repository conventions for coding agents. The human-facing version, with setup details, is [CONTRIBUTING.md](CONTRIBUTING.md); the full standard is the [repository conventions](https://github.com/JWall-Engineering/repository-template/blob/main/repository-conventions.md).
 
 ## Non-negotiable
 
