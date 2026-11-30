@@ -1,0 +1,43 @@
+{
+  "home": "JWall-Engineering/ai-automation",
+  "owner": "jwallace145",
+  "agent": "",
+  "organizations": {
+    "JWall-Engineering": { "release_app": "jwall-engineering-releases" },
+    "Jaws-Platform": { "release_app": "jaws-platform-release-bot" },
+    "Braveheart-Chess": { "release_app": "braveheart-chess-release-bot" },
+    "Pi-Mathematical-Reasoning": { "release_app": "pi-release-bot" }
+  },
+  "exclude": ["JWall-Engineering/business-documents"],
+  "labels": [
+    {
+      "name": "claude-implement",
+      "color": "d97757",
+      "description": "Claude implements this, validates it and opens a draft pull request"
+    },
+    {
+      "name": "claude-review",
+      "color": "d97757",
+      "description": "Claude reviews this and posts findings; it changes no code"
+    },
+    {
+      "name": "claude-test",
+      "color": "d97757",
+      "description": "Claude adds or improves tests and opens a draft pull request"
+    },
+    {
+      "name": "claude-investigate",
+      "color": "d97757",
+      "description": "Claude investigates this and reports findings; it changes no code"
+    }
+  ],
+  "routine": {
+    "name_prefix": "claude-tasks: ",
+    "model": "claude-opus-5-5",
+    "environment_id": "",
+    "allowed_tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"],
+    "schedule": {},
+    "pull_request_events": ["pull_request.labeled", "pull_request.labeled.draft"]
+  },
+  "gates": { "tag_ruleset": "release-tags", "tag_pattern": "refs/tags/v*" }
+}
