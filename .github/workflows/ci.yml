@@ -69,3 +69,33 @@ jobs:
         run: |
           shopt -s nullglob
           shellcheck scripts/*.sh environment/*.sh
+
+  # The cloud environment's setup script, run as Claude Code Cloud runs it: as
+  # root, on Ubuntu 24.04. STRICT makes a tool that failed to install fail the job.
+  environment:
+    name: environment
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Refuse to run without root
+        run: |
+          if bash environment/setup.sh; then
+            echo "::error::setup.sh ran without root"
+            exit 1
+          fi
+      - name: Run the setup script as the cloud environment does
+        run: sudo STRICT=1 bash environment/setup.sh
+      - name: Run it again, and install nothing
+        run: |
+          sudo STRICT=1 bash environment/setup.sh | tee second-run.txt
+          if grep -qE '^(installed|FAILED)' second-run.txt; then
+            echo "::error::a second run installed or failed something"
+            exit 1
+          fi
+      - name: Check each tool it installs
+        run: |
+          terraform version | grep -E '^Terraform v1\.14\.'
+          tflint --version | grep -F 'TFLint version 0.66.0'
+          shellcheck --version | grep -F 'ShellCheck'
