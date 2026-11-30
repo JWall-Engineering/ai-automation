@@ -15,7 +15,7 @@ REPO="${1:-JWall-Engineering/ai-automation}"
 IS_TEMPLATE="${IS_TEMPLATE:-false}"
 
 # Every job in .github/workflows/ci.yml and pr-title.yml. Add the repository's own jobs here.
-REQUIRED_CHECKS=(commitlint pr-title commitlint-rules shellcheck)
+REQUIRED_CHECKS=(commitlint pr-title commitlint-rules shellcheck environment)
 
 echo "==> Merge methods, squash commit format, auto-delete head branches ($REPO)"
 gh api -X PATCH "repos/$REPO" \

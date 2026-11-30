@@ -19,10 +19,10 @@ Run the CI checks locally before opening a pull request:
 
 ```sh
 npm test
-shellcheck scripts/*.sh
+shellcheck scripts/*.sh environment/setup.sh
 ```
 
-The tests run every script against a stub `gh`. No test touches GitHub.
+The tests run every script against a stub `gh`. No test touches GitHub. `environment/setup.sh` runs only in CI and in the cloud environment; on any other machine it refuses.
 
 ## Commits
 
@@ -72,6 +72,7 @@ CI runs these jobs on every pull request, and all of them are required on `main`
 | `pr-title` | The title, through the same commitlint config as a commit |
 | `commitlint-rules` | `npm test`: the local rules, the scopes table, the fixture messages, the check that every action is pinned to a commit SHA, and this repository's own tests |
 | `shellcheck` | Every shell script in `scripts/` and `environment/` |
+| `environment` | `environment/setup.sh`, run as Claude Code Cloud runs it: as root on Ubuntu 24.04. It must install each tool, refuse to run without root, and install nothing on a second run |
 
 `pr-title` runs in its own workflow, `pr-title.yml`, the only one that runs when a pull request is edited, so an edit re-runs it alone. `ci.yml` runs the others, and never on `edited`.
 
