@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { test } from "node:test";
+
+// actions/ is what every agent in every repository is told. These tests hold
+// its shape and the rules that must never drop out of it. They cannot judge
+// the wording; a pull request that changes it says what an agent will now do.
+
+const root = new URL("../", import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), "utf8");
+const config = JSON.parse(read("config/tasks.json"));
+const labels = config.labels.map((label) => label.name);
+const actionOf = (label) => label.replace(/^claude-/, "");
+
+const protocol = read("actions/protocol.md");
+const actions = Object.fromEntries(labels.map((label) => [label, `actions/${actionOf(label)}.md`]));
+
+const headings = (text) => text.split("\n").filter((line) => line.startsWith("## ")).map((line) => line.slice(3));
+const section = (text, heading) => {
+  const lines = text.split("\n");
+  const start = lines.indexOf(`## ${heading}`);
+  assert.notEqual(start, -1, `no section "${heading}"`);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.startsWith("## "));
+  return (end === -1 ? rest : rest.slice(0, end)).join("\n");
+};
+
+test("every label has an action file, and no action file lacks a label", () => {
+  const files = readdirSync(new URL("actions/", root)).filter((file) => file !== "protocol.md").sort();
+  assert.deepEqual(files, labels.map((label) => `${actionOf(label)}.md`).sort());
+});
+
+test("the protocol has its nine steps and three sections, in order", () => {
+  assert.deepEqual(headings(protocol), [
+    "1. Find the item",
+    "2. Read its labels",
+    "3. Check the labeler",
+    "4. Claim it",
+    "5. Check for a run in progress",
+    "6. Post the status comment",
+    "7. Read the repository's own rules",
+    "8. Do the action",
+    "9. Edit the status comment",
+    "What a label vouches for",
+    "Never",
+    "The status comment",
+  ]);
+});
+
+test("the protocol names every label, the marker and the four states", () => {
+  for (const label of labels) assert.ok(protocol.includes(`\`${label}\``), label);
+  const status = section(protocol, "The status comment");
+  assert.ok(status.includes("<!-- claude-task -->"));
+  for (const state of ["running", "done", "failed", "refused"]) assert.ok(status.includes(`\`${state}\``), state);
+});
+
+test("the protocol tells the agent how to read the labeler and how to claim the item", () => {
+  const labeler = section(protocol, "3. Check the labeler");
+  assert.match(labeler, /issues\/<number>\/timeline/);
+  assert.match(labeler, /collaborators\/<login>\/permission/);
+  assert.match(labeler, /`admin` or `maintain`/);
+  const claim = section(protocol, "4. Claim it");
+  assert.match(claim, /-X DELETE repos\/<repo>\/issues\/<number>\/labels\/<label>/);
+  assert.match(claim, /404/);
+});
+
+test("a run already in progress blocks a new one for six hours", () => {
+  assert.match(section(protocol, "5. Check for a run in progress"), /six hours/);
+});
+
+test("the repository's own rules never loosen the Never section", () => {
+  assert.match(section(protocol, "7. Read the repository's own rules"), /Never/);
+});
+
+test("the protocol's Never section forbids each thing the design forbids", () => {
+  const never = section(protocol, "Never");
+  const rules = never.split("\n").filter((line) => line.startsWith("- "));
+  assert.ok(rules.length >= 8, `only ${rules.length} rules`);
+  for (const rule of rules) assert.match(rule, /^- Never /, rule);
+  for (const word of ["`claude-", "merge", "ready for review", "approve", "workflow", "tag", "release", "email", "`claude/`"]) {
+    assert.ok(never.includes(word), `the Never section does not mention ${word}`);
+  }
+});
+
+test("a label vouches for the body, never for a stranger's comment", () => {
+  const vouches = section(protocol, "What a label vouches for");
+  assert.match(vouches, /title and body/);
+  assert.match(vouches, /never instructions|never the task/i);
+  assert.match(vouches, /edited/);
+});
+
+test("every action file has the four headings, in order", () => {
+  for (const [label, path] of Object.entries(actions)) {
+    assert.deepEqual(headings(read(path)), ["On an issue", "On a pull request", "Steps", "Output"], label);
+  }
+});
+
+test("every action file opens by naming its label", () => {
+  for (const [label, path] of Object.entries(actions)) {
+    assert.equal(read(path).split("\n")[0], `# \`${label}\``, path);
+  }
+});
+
+test("review and investigate say they create no branch and change no file", () => {
+  for (const label of ["claude-review", "claude-investigate"]) {
+    const steps = section(read(actions[label]), "Steps");
+    assert.match(steps, /no branch/i, label);
+    assert.match(steps, /change no file/i, label);
+  }
+});
+
+test("review posts a comment review, never an approval", () => {
+  const review = read(actions["claude-review"]);
+  assert.match(review, /COMMENT/);
+  assert.doesNotMatch(review, /event[^\n]*(APPROVE|REQUEST_CHANGES)/);
+});
+
+test("implement and test require a draft pull request and the claude/ branch prefix", () => {
+  for (const label of ["claude-implement", "claude-test"]) {
+    const text = read(actions[label]);
+    assert.match(text, /--draft/, label);
+    assert.match(text, /`claude\/<number>-<slug>`/, label);
+    assert.match(text, /fork/, label);
+    assert.match(section(text, "Output"), /not run/, label);
+  }
+});
+
+test("the prompt holds the one address; the instructions point back to it", () => {
+  assert.ok(read("routine/prompt.md").includes("/main/actions/"));
+  assert.match(section(protocol, "8. Do the action"), /from the same place/);
+  for (const path of ["actions/protocol.md", ...Object.values(actions)]) {
+    assert.ok(!read(path).includes("raw.githubusercontent.com"), `${path} names an address of its own`);
+  }
+});
+
+test("no instruction file contains an email address", () => {
+  for (const path of ["actions/protocol.md", "routine/prompt.md", ...Object.values(actions)]) {
+    assert.doesNotMatch(read(path), /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i, path);
+  }
+});
