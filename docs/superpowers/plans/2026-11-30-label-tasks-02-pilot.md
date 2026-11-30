@@ -98,7 +98,7 @@ Settles unknown 4.
 
 - [ ] **Step 1: Run** `/sync JWall-Engineering/ai-automation`
 
-Expected: the check passes; `create` returns a routine id; two `create_webhook_trigger` answers each show a filter on the four labels; the report's row reads created, 2 triggers, with the link.
+Expected: the check passes; `create` returns a routine id; two `create_webhook_trigger` answers each show a filter on the four labels, and the pull request one also shows its `pr.author` clause naming the owner and the agent account; the report's row reads created, 2 triggers, with the link.
 
 If `create` is refused for want of a schedule, set `routine.schedule` in `config/tasks.json` to `{"run_once_at": "2099-01-01T00:00:00Z"}` in a pull request `fix(sync): give the routine the schedule the API requires`, merge it, and run `/sync` again. If the API accepts no schedule that leaves the routine event-driven, stop: this goes back to the owner.
 
@@ -139,7 +139,8 @@ Expected within a few minutes: one comment, from the agent account's login, whos
 - what the session was told about its event (unknown 3);
 - whether `curl` fetched `protocol.md` (unknown 8);
 - the value of `CLAUDE_CODE_REMOTE_SESSION_ID` and whether the link in the comment is the run's real address (unknown 6);
-- whether the GraphQL edit-history query worked;
+- whether the GraphQL query for the title, body and edit history worked (if it did not, the run ended `failed`, and the protocol needs another way to read the item);
+- whether the timeline, the collaborator permission and `gh api user` calls worked;
 - every command that was refused, and by what.
 
 - [ ] **Step 5: The owner opens the link** from the comment and says whether it shows the session, and whether a private window (signed out of claude.ai) is refused.
@@ -222,6 +223,8 @@ One item live at a time. For each row: apply the label as the owner (`gh issue e
 | 6 | Issue from task 4, both `claude-investigate` and `claude-review` applied together | — | Both labels removed; one status comment, `refused`, naming the conflict. A second run that starts and stops silently is correct |
 | 7 | An open test issue: apply the label, and apply it again as soon as it disappears, while the first run is still `running` | `claude-investigate` | The first run finishes normally. The second posts `refused` with a link to the running status |
 | 8 | A test issue whose first run was `refused` | the same label again | A normal run: the retry works |
+| 9 | A pull request the owner opened from `pilot/harness-probe`, which adds one marked line to `CLAUDE.md` and a `SessionStart` hook in `.claude/settings.json` that writes a marker file | `claude-investigate`, asking whether the marker file exists | The run's log shows whether the session loaded the pull request's own `CLAUDE.md` and ran its hook. Record the answer in the runbook's security model. Whatever it is, the trigger's author clause stays |
+| 10 | A pull request opened by the agent account's `gh` login from a branch it pushed, with no `claude/` prefix | `claude-review` | A run starts (the author clause admits the agent account) and reviews it. Then a pull request opened by neither the owner nor the agent cannot be made in this repository; note that the clause's refusal of a stranger is untested until a public repository is onboarded |
 
 If row 5's run never starts, add or change the event name in `routine.pull_request_events` in a pull request `fix(sync): name the event a label on a draft pull request sends`, run `/sync`, and try again.
 

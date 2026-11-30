@@ -49,6 +49,41 @@ test("the runbook names every organization in the configuration", () => {
   for (const org of Object.keys(config.organizations)) assert.ok(runbook.includes(org), org);
 });
 
+const part = (heading) => {
+  const lines = runbook.split("\n");
+  const start = lines.indexOf(`## ${heading}`);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.startsWith("## "));
+  return (end === -1 ? rest : rest.slice(0, end)).join("\n");
+};
+
+test("the setup installs the App before it connects claude.ai as the agent account, and says why", () => {
+  const setup = part("One-time setup");
+  const install = setup.indexOf("Install the Claude GitHub App");
+  const connect = setup.indexOf("Connect claude.ai to GitHub as the agent account");
+  assert.ok(install > -1 && connect > -1, setup);
+  assert.ok(install < connect, "the App install must come before the connection");
+  assert.ok(setup.includes("Install & Authorize"));
+});
+
+test("the runbook says whose pull requests can start a run, and that a fork is refused", () => {
+  const using = part("Using the labels");
+  assert.match(using, /pull request from a fork/);
+  assert.match(using, /you or the agent account opened/);
+  assert.match(part("Troubleshooting"), /someone else opened/i);
+});
+
+test("the runbook says the agent gets access only after both gates", () => {
+  assert.match(part("Onboarding a repository"), /only then gives the agent account/);
+});
+
+test("the security model lists what holds by instruction alone, including whose branches an agent pushes to", () => {
+  const security = part("Security model");
+  assert.match(security, /branch a person made/);
+  assert.match(security, /stranger's pull request/);
+  assert.match(security, /another tag name/);
+});
+
 test("the runbook contains no email address", () => {
   assert.doesNotMatch(runbook, /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i);
 });
