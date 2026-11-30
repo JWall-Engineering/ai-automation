@@ -48,6 +48,25 @@ test("the skill stops on a repository that is not prepared", () => {
   assert.match(body, /not prepared/);
 });
 
+// "Stop" must never leave something live: a routine in a repository that lost
+// a gate, or a trigger that fires on every label.
+const step = (number) => body.match(new RegExp(`\\n${number}\\. \\*\\*[\\s\\S]*?(?=\\n\\d\\. \\*\\*|\\n## )`))?.[0] ?? "";
+
+test("a repository that has a routine but no longer passes the check gets its routine turned off", () => {
+  assert.match(step(2), /already has a routine/);
+  assert.ok(step(2).includes('{"enabled": false}'), step(2));
+});
+
+test("a trigger that came back without its filter gets its routine turned off", () => {
+  assert.match(step(4), /does not show the filter/);
+  assert.ok(step(4).includes('{"enabled": false}'), step(4));
+});
+
+test("the report says when a routine was turned off, and why", () => {
+  assert.match(step(7), /disabled/);
+  assert.match(step(7), /why/);
+});
+
 test("the skill contains no email address", () => {
   assert.doesNotMatch(skill, /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i);
 });

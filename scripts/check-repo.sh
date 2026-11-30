@@ -72,9 +72,11 @@ while IFS= read -r label; do
   fi
 done <<< "$labels"
 
-# The agent account: the write role and nothing more.
+# The agent account: the write role and nothing more. `permission` is GitHub's
+# legacy field, which reports the maintain role as "write" too; `role_name`
+# is the one that tells them apart, so both must say write.
 if get "repos/$repo/collaborators/$agent/permission" \
-  && jq -e '.permission == "write"' <<< "$BODY" > /dev/null; then
+  && jq -e '.permission == "write" and .role_name == "write"' <<< "$BODY" > /dev/null; then
   ok "agent access"
 else
   missing "agent access"

@@ -8,17 +8,19 @@
 # With no argument it prepares every target repository (scripts/list-repos.sh).
 # For each repository, in this order:
 #
-#   1. Looks at the default branch's protection. Protection this script did
-#      not write is left alone, and the repository is refused untouched.
+#   1. Looks before it changes anything: at the default branch's protection,
+#      the release App and the rulesets. Protection this script did not write
+#      is left alone, and the repository is refused untouched.
 #   2. Creates or updates the four labels.
-#   3. Gives the agent account the write role, and accepts its invitation when
-#      the agent account is also logged in to gh on this machine
-#      (`gh auth login`, then `gh auth switch` back). Otherwise it prints the
-#      link to accept by hand.
-#   4. The merge gate: restricts pushes to the default branch to the owner, so
+#   3. The merge gate: restricts pushes to the default branch to the owner, so
 #      only the owner can merge.
-#   5. The tag gate: a ruleset that lets only the organization's release App
+#   4. The tag gate: a ruleset that lets only the organization's release App
 #      and its admins create, move or delete a v* tag.
+#   5. Gives the agent account the write role, last, so it never holds access
+#      to a repository without both gates. It accepts the invitation when the
+#      agent account is also logged in to gh on this machine (`gh auth login`,
+#      then `gh auth switch` back); otherwise it prints the link to accept by
+#      hand.
 #   6. Runs scripts/check-repo.sh and prints its lines.
 #
 # It never touches a deployment environment: a required reviewer there is set
@@ -119,6 +121,14 @@ prepare() {
   else
     gate=absent
   fi
+  # Every lookup that can fail happens here too, so a run never stops with
+  # half its changes made for want of something it could have read first.
+  read_api "apps/$app_slug" || die 1 "GitHub has no App $app_slug"
+  app_id="$(jq -r '.id' <<< "$BODY")"
+  ruleset_id=""
+  if read_api "repos/$repo/rulesets"; then
+    ruleset_id="$(jq -rs --arg name "$tag_ruleset" '[.[][] | select(.name == $name) | .id] | first // empty' <<< "$BODY")"
+  fi
 
   # 2. The labels.
   while IFS=$'\t' read -r name color description; do
@@ -127,22 +137,7 @@ prepare() {
       label create "$name" --repo "$repo" --force --color "$color" --description "$description" < /dev/null
   done <<< "$labels"
 
-  # 3. The agent account's access, and its invitation.
-  change "$repo" "give $agent the write role" \
-    api -X PUT "repos/$repo/collaborators/$agent" -f permission=push
-  token="$(gh auth token --user "$agent" 2> /dev/null)" || token=""
-  if [[ -n "$token" ]]; then
-    invitations="$(GH_TOKEN="$token" api_get "user/repository_invitations")"
-    while IFS= read -r id; do
-      [[ -n "$id" ]] || continue
-      GH_TOKEN="$token" change "$repo" "accept the invitation as $agent" \
-        api -X PATCH "user/repository_invitations/$id" < /dev/null
-    done <<< "$(jq -r --arg repo "$repo" '.[] | select(.repository.full_name == $repo) | .id' <<< "$invitations")"
-  else
-    echo "accept as $agent: https://github.com/$repo/invitations"
-  fi
-
-  # 4. The merge gate.
+  # 3. The merge gate.
   if [[ "$gate" == "absent" ]]; then
     body="$(jq -n --arg owner "$owner" '{
       required_status_checks: null,
@@ -154,13 +149,7 @@ prepare() {
       api -X PUT "repos/$repo/branches/$branch/protection" --input - <<< "$body"
   fi
 
-  # 5. The tag gate.
-  read_api "apps/$app_slug" || die 1 "GitHub has no App $app_slug"
-  app_id="$(jq -r '.id' <<< "$BODY")"
-  ruleset_id=""
-  if read_api "repos/$repo/rulesets"; then
-    ruleset_id="$(jq -rs --arg name "$tag_ruleset" '[.[][] | select(.name == $name) | .id] | first // empty' <<< "$BODY")"
-  fi
+  # 4. The tag gate.
   body="$(jq -n --arg name "$tag_ruleset" --arg pattern "$tag_pattern" --argjson app "$app_id" '{
     name: $name,
     target: "tag",
@@ -178,6 +167,22 @@ prepare() {
   else
     change "$repo" "create the $tag_ruleset ruleset" \
       api -X POST "repos/$repo/rulesets" --input - <<< "$body"
+  fi
+
+  # 5. The agent account's access, and its invitation. Last of the changes:
+  # the agent holds the write role only once both gates are in place.
+  change "$repo" "give $agent the write role" \
+    api -X PUT "repos/$repo/collaborators/$agent" -f permission=push
+  token="$(gh auth token --user "$agent" 2> /dev/null)" || token=""
+  if [[ -n "$token" ]]; then
+    invitations="$(GH_TOKEN="$token" api_get "user/repository_invitations")"
+    while IFS= read -r id; do
+      [[ -n "$id" ]] || continue
+      GH_TOKEN="$token" change "$repo" "accept the invitation as $agent" \
+        api -X PATCH "user/repository_invitations/$id" < /dev/null
+    done <<< "$(jq -r --arg repo "$repo" '.[] | select(.repository.full_name == $repo) | .id' <<< "$invitations")"
+  else
+    echo "accept as $agent: https://github.com/$repo/invitations"
   fi
 
   # 6. The check. A repository that is not prepared yet does not stop the
