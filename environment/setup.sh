@@ -36,9 +36,14 @@ apt_update_once() {
   fi
 }
 
+# The version checks read a tool's whole output into a variable. A pipeline
+# into `grep -q` or `head` closes early, the tool dies of SIGPIPE, and pipefail
+# then reports a tool that is installed as missing.
 have_terraform() {
-  command -v terraform > /dev/null 2>&1 \
-    && terraform version 2> /dev/null | head -n 1 | grep -q "^Terraform v${TERRAFORM_SERIES}\."
+  local out
+  command -v terraform > /dev/null 2>&1 || return 1
+  out="$(terraform version 2> /dev/null)" || return 1
+  [[ "$out" == "Terraform v${TERRAFORM_SERIES}."* ]]
 }
 
 install_terraform() {
@@ -60,8 +65,10 @@ install_terraform() {
 }
 
 have_tflint() {
-  command -v tflint > /dev/null 2>&1 \
-    && tflint --version 2> /dev/null | grep -qF "TFLint version ${TFLINT_VERSION}"
+  local out
+  command -v tflint > /dev/null 2>&1 || return 1
+  out="$(tflint --version 2> /dev/null)" || return 1
+  [[ "$out" == *"TFLint version ${TFLINT_VERSION}"* ]]
 }
 
 install_tflint() {
