@@ -6,7 +6,15 @@ Make the change the item asks for, check it, and open a draft pull request. A ma
 
 The task is what the issue's title and body ask for.
 
-Work on a new branch, `claude/<number>-<slug>`, cut from the default branch, where `<slug>` is two to four words from the title in kebab-case. Open the draft pull request into the default branch, with `Closes #<number>` in its body.
+An earlier run on this issue may have left a branch and a draft pull request. Look first:
+
+```sh
+git ls-remote --heads origin 'claude/<number>-*'
+```
+
+If a branch already exists, continue on it: check it out, add your commits on top, and use its draft pull request. Open no second one.
+
+Otherwise work on a new branch, `claude/<number>-<slug>`, cut from the default branch, where `<slug>` is two to four words from the title in kebab-case. Open the draft pull request into the default branch, with `Closes #<number>` in its body.
 
 ## On a pull request
 

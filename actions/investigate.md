@@ -17,6 +17,8 @@ gh run view <run-id> --log-failed
 
 If the pull request raises no question you can identify, set the status to `refused` and say what you would need to be asked.
 
+The protocol has already refused a pull request from a fork, so the branch you are looking at belongs to this repository.
+
 ## Steps
 
 1. Create no branch, change no file in the repository, and push nothing. You may run the code, write scratch files outside the repository, and add temporary output to see what happens, as long as none of it is committed.
