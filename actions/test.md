@@ -35,6 +35,6 @@ Where your commits go depends on the pull request's branch:
 
 ## Output
 
-The pull request's body says what the new tests cover, what they leave out and why, and any bug they found. Under the template's verification section it lists each check: the command, and `passed`, `failed` or `not run` with the reason.
+The pull request's body is where the detail goes. It says what the new tests cover, what they leave out and why, and any bug they found. Under the template's verification section it lists each check: the command, and `passed`, `failed` or `not run` with the reason. It ends with the session link, as the protocol's status comment section says.
 
 The status comment, in the state `done`, links the draft pull request, gives the number of tests added, and names any test that fails because of a bug in the code.

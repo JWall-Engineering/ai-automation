@@ -52,6 +52,10 @@ The usual loop: label an issue `claude-implement`, read the draft pull request, 
 
 Each run posts one status comment on the item, from the agent account, and edits it as it goes. Its state is one of `running`, `done`, `failed` and `refused`.
 
+The comment is short on purpose: its state, a link to the session, and a few lines. The detail is in the draft pull request's description, the review or the findings comment, each of which links the session too. The agent posts no progress updates.
+
+**Following along.** The comment arrives as a GitHub notification, since the agent account wrote it. Its "open the session" link opens the run at claude.ai/code, in a browser or in the Claude app's Code tab on a phone. There you can watch it work, send it a message, or answer a prompt it is waiting on. `claude --teleport <session-id>` pulls the same session into a terminal. The link is visible on a public item, and it opens only for the claude.ai account that owns the routine. **Not yet verified:** the link's exact form, and that it opens for nobody else.
+
 | What happened | What GitHub shows |
 | --- | --- |
 | The run started | The label is gone; the status comment says `running`, with the session's link |

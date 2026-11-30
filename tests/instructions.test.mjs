@@ -133,6 +133,27 @@ test("the prompt holds the one address; the instructions point back to it", () =
   }
 });
 
+test("the status comment links the session as a hyperlink on its first visible line", () => {
+  const status = section(protocol, "The status comment");
+  assert.ok(status.includes("**<label>** · <state> · [open the session](<session link>)"));
+  assert.ok(status.includes("https://claude.ai/code/<its value>"));
+  assert.match(status, /follow along/);
+});
+
+test("the status comment is capped, and the agent posts nothing else on the item", () => {
+  const status = section(protocol, "The status comment");
+  assert.match(status, /at most five lines/);
+  assert.match(status, /no other comment/i);
+  assert.match(status, /no progress updates/i);
+});
+
+test("everything an agent posts links its session", () => {
+  assert.ok(section(protocol, "The status comment").includes("[Session](<session link>)"));
+  for (const [label, path] of Object.entries(actions)) {
+    assert.match(section(read(path), "Output"), /session link/, label);
+  }
+});
+
 test("no instruction file contains an email address", () => {
   for (const path of ["actions/protocol.md", "routine/prompt.md", ...Object.values(actions)]) {
     assert.doesNotMatch(read(path), /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i, path);

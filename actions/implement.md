@@ -40,6 +40,6 @@ If you cannot finish, push what is coherent and open the draft anyway, so the wo
 
 ## Output
 
-The pull request's body, under the template's verification section, lists each check: the command, and `passed`, `failed` or `not run` with the reason. It also lists every assumption from step 2.
+The pull request's body is where the detail goes. Under the template's verification section it lists each check: the command, and `passed`, `failed` or `not run` with the reason. It also lists every assumption from step 2, and it ends with the session link, as the protocol's status comment section says.
 
 The status comment, in the state `done`, links the draft pull request and says in a line or two what changed, which checks passed, and which failed or were not run. When you pushed to an existing `claude/` branch, it links the pull request and names the commits you added.
