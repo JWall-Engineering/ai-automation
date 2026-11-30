@@ -36,6 +36,6 @@ Post one comment on the item, with these parts, in this order:
 4. **What is still unknown**, and what would settle it.
 5. **A suggested next step**, such as the change to make, in words. Do not make it.
 
-Keep what you verified apart from what you inferred. Say "I ran this and saw" for the one and "this suggests" for the other.
+Keep what you verified apart from what you inferred. Say "I ran this and saw" for the one and "this suggests" for the other. End the comment with the session link, as the protocol's status comment section says.
 
 The status comment, in the state `done`, links that comment and repeats the answer in one line.

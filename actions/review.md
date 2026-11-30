@@ -38,6 +38,6 @@ Findings are ordered by severity, the worst first. Each one says:
 - how you know: the path you read, or the command you ran and what it printed;
 - what would fix it, in a sentence, when that is clear.
 
-Begin the review's body with a one-line verdict: how many findings, and whether any would break something if merged. If you found nothing, say so plainly, and say what you checked.
+Begin the review's body with a one-line verdict: how many findings, and whether any would break something if merged. If you found nothing, say so plainly, and say what you checked. End it with the session link, as the protocol's status comment section says.
 
 The status comment, in the state `done`, links the review or the comment and repeats the one-line verdict.
