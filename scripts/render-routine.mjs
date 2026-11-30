@@ -67,19 +67,30 @@ export function routineBody(config, template, repository, uuid) {
   };
 }
 
+// Every clause of a filter must hold for a trigger to fire.
+//
+// A run started by a pull request begins at that pull request's head, and the
+// session loads that tree's own settings before any instruction of ours runs.
+// So the pull request trigger also names who may have opened the pull request:
+// the owner and the agent account. A stranger's pull request, a fork's
+// included, never starts a run. An issue carries no code, so a maintainer may
+// label anyone's.
 export function triggerBodies(config, repository, routineId) {
   const labels = config.labels.map((label) => label.name);
-  const trigger = (events, field) => ({
+  const trigger = (events, clauses) => ({
     hook_type: "app",
     source: "github",
     scope_id: repository,
     events,
     routine_trigger_id: routineId,
-    filter: { clauses: [{ field, op: "FILTER_OP_IN", values: labels }] },
+    filter: { clauses },
   });
   return [
-    trigger(["issues.labeled"], "issue.labels"),
-    trigger(config.routine.pull_request_events, "pr.labels"),
+    trigger(["issues.labeled"], [{ field: "issue.labels", op: "FILTER_OP_IN", values: labels }]),
+    trigger(config.routine.pull_request_events, [
+      { field: "pr.labels", op: "FILTER_OP_IN", values: labels },
+      { field: "pr.author", op: "FILTER_OP_IN", values: [config.owner, config.agent] },
+    ]),
   ];
 }
 
@@ -111,6 +122,9 @@ function main(args) {
   }
   if (command === "triggers" && args.length === 3 && rest.length === 0) {
     check(config, repository);
+    for (const field of ["owner", "agent"]) {
+      if (!config[field]) throw new Refusal(`config/tasks.json: ${field} is not set`);
+    }
     if (!ROUTINE_ID.test(routineId)) throw new Refusal(`not a routine id: ${routineId}`);
     return triggerBodies(config, repository, routineId);
   }

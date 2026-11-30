@@ -87,10 +87,35 @@ test("both triggers filter on exactly the four labels and fire the given routine
     assert.equal(trigger.source, "github");
     assert.equal(trigger.routine_trigger_id, "trig_1");
     assert.equal(trigger.scope_id, "Acme/app");
-    assert.equal(trigger.filter.clauses.length, 1);
     assert.equal(trigger.filter.clauses[0].op, "FILTER_OP_IN");
     assert.deepEqual(trigger.filter.clauses[0].values, LABELS);
   }
+});
+
+// A run started by a pull request begins at that pull request's head, and the
+// cloud session loads that tree's settings before any instruction runs. So a
+// stranger's pull request must never start one: the filter is the only thing
+// that acts before the session exists.
+test("the pull request trigger fires only for pull requests the owner or the agent account opened", () => {
+  const [, pulls] = triggerBodies(config, "Acme/app", "trig_1");
+  assert.equal(pulls.filter.clauses.length, 2);
+  assert.deepEqual(pulls.filter.clauses[1], {
+    field: "pr.author",
+    op: "FILTER_OP_IN",
+    values: ["the-owner", "the-agent"],
+  });
+});
+
+test("the issue trigger has no author clause: a maintainer may label anyone's issue", () => {
+  const [issues] = triggerBodies(config, "Acme/app", "trig_1");
+  assert.equal(issues.filter.clauses.length, 1);
+});
+
+test("the CLI's triggers command refuses an unset agent with exit 2, and prints nothing", () => {
+  const result = runScript("render-routine.mjs", ["triggers", "Acme/app", "trig_1"], { config: fixtureConfig({ agent: "" }) });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /agent is not set/);
+  assert.equal(result.stdout, "");
 });
 
 // The command line, as /sync uses it.
