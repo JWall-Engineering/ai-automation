@@ -25,7 +25,7 @@ All of this is the owner's. Do it once.
 2. **Install the Claude GitHub App** (`github.com/apps/claude/installations/new`) on each of the four organizations, signed in as their owner, with "All repositories". A routine's GitHub trigger needs it. The button reads "Install & Authorize": it also links claude.ai to GitHub as whoever clicks it, which is you. The next step replaces that link, so do this one first.
 3. **Connect claude.ai to GitHub as the agent account**, after every install. Use a browser signed in to claude.ai as yourself and to GitHub as the agent account; in claude.ai's settings, disconnect GitHub and connect it again. Every cloud session then acts as the agent account, your own interactive cloud sessions included. Claude Code on your machine is unchanged. Never run `/web-setup`: it hands your own `gh` token to cloud sessions. If you install the App on another organization later, connect claude.ai as the agent account again afterwards.
 4. **Confirm usage credits are off** at claude.ai/settings/usage, so no run is billed beyond the subscription.
-5. **Create the cloud environment** at claude.ai/code: network access Limited with package managers allowed, no environment variables, and the contents of `environment/setup.sh` as its setup script. Put its id in `routine.environment_id` in `config/tasks.json`, through a pull request.
+5. **Create the cloud environment** at claude.ai/code: network access Limited with package managers allowed, one environment variable, `CLAUDE_CODE_EFFORT_LEVEL=medium` (the `routine.effort` in `config/tasks.json`), and the contents of `environment/setup.sh` as its setup script. Put its id in `routine.environment_id` in `config/tasks.json`, through a pull request.
 6. **Log `gh` in as the agent account too** on your machine (`gh auth login`, then `gh auth switch --user <you>` back to yourself). `scripts/prepare-repo.sh` then accepts the agent's invitations for you, and the controls audit can test GitHub's gates as the agent account. Without it, the script prints a link to accept by hand. Always check `gh auth status` shows you as the active account afterwards.
 
 ## Using the labels
@@ -49,11 +49,20 @@ What to know before you label:
 
 The usual loop: label an issue `claude-implement`, read the draft pull request, leave review comments, and label the pull request `claude-implement` again. The second run pushes its fixes to the same branch. `claude-review` followed by `claude-implement` on one pull request works the same way: the second run acts on the first run's findings.
 
+### The model and the effort
+
+Every run uses one model at one effort level, set in two places that must agree:
+
+- **The model** is `routine.model` in `config/tasks.json`. `/sync` writes it into each routine.
+- **The effort** is `routine.effort` in `config/tasks.json`, and the cloud environment's variable `CLAUDE_CODE_EFFORT_LEVEL`, which is what takes effect: the routines API has no effort field, and that variable outranks every other effort setting. To change it, change both: the config through a pull request, the variable in the environment's settings at claude.ai/code. The footer on the next run shows the level that ran.
+
+It is the one variable the environment holds. Never put a secret there: every session in the environment can read it.
+
 ## Reading a run's status
 
 Each run posts one status comment on the item, from the agent account, and edits it as it goes. Its state is one of `running`, `done`, `failed` and `refused`.
 
-The comment is short on purpose: its state, a link to the session, and a few lines. The detail is in the draft pull request's description, the review or the findings comment, each of which links the session too. The agent posts no progress updates.
+The comment is short on purpose: its state, a link to the session, and a few lines. Its last line, like the last line of everything the agent posts, is a small footer with the model, the effort, when the run started and how long it took, such as `claude-opus-5-5 · effort medium · started 2026-12-01 03:39 UTC · 59 s`. An effort that does not match `routine.effort` shows as `(expected medium)`. The detail is in the draft pull request's description, the review or the findings comment, each of which links the session too. The agent posts no progress updates.
 
 **Following along.** The comment arrives as a GitHub notification, since the agent account wrote it. Its "open the session" link opens the run at claude.ai/code, in a browser or in the Claude app's Code tab on a phone. There you can watch it work, send it a message, or answer a prompt it is waiting on. `claude --teleport <session-id>` pulls the same session into a terminal. The link is visible on a public item, and it opens only for the claude.ai account that owns the routine. **Not yet verified:** the link's exact form, and that it opens for nobody else.
 

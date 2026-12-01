@@ -315,7 +315,8 @@ exists.
 - **Tools:** Bash, Read, Write, Edit, Glob, Grep. No web tools at first.
 - **Connectors:** none. The create call sends `clear_mcp_connections: true`;
   without it the server attaches the owner's Gmail, Drive and Calendar.
-- **Environment:** the shared one. No environment variables.
+- **Environment:** the shared one. One environment variable, `CLAUDE_CODE_EFFORT_LEVEL`, set to
+  `routine.effort` (the owner chose `medium` on 2026-11-30); never a secret.
 - **Triggers:** `issues.labeled` filtered on `issue.labels`, and
   `pull_request.labeled` (plus its draft form) filtered on `pr.labels`, each
   `FILTER_OP_IN` the four label names. The pull request trigger has a second

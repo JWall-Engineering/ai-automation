@@ -34,6 +34,7 @@
   "routine": {
     "name_prefix": "claude-tasks: ",
     "model": "claude-opus-5-5",
+    "effort": "medium",
     "environment_id": "env_01VVgGWfwcPRreZqdBKPgKh4",
     "allowed_tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"],
     "schedule": {},
