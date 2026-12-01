@@ -57,8 +57,11 @@ test("the protocol names every label, the marker and the four states", () => {
 test("the protocol tells the agent how to read the labeler and how to claim the item", () => {
   const labeler = section(protocol, "3. Check the labeler");
   assert.match(labeler, /issues\/<number>\/timeline/);
-  assert.match(labeler, /collaborators\/<login>\/permission/);
-  assert.match(labeler, /`admin` or `maintain`/);
+  // The cloud proxy refuses collaborators/<login>/permission; the maintainer
+  // is the owner named in the configuration (pilot, 2026-11-30).
+  assert.doesNotMatch(labeler, /collaborators/);
+  assert.ok(labeler.includes("`config/tasks.json`"), labeler);
+  assert.match(labeler, /`owner`/);
   const claim = section(protocol, "4. Claim it");
   assert.match(claim, /-X DELETE repos\/<repo>\/issues\/<number>\/labels\/<label>/);
   assert.match(claim, /404/);
@@ -118,7 +121,8 @@ test("review posts a comment review, never an approval", () => {
 test("implement and test require a draft pull request and the claude/ branch prefix", () => {
   for (const label of ["claude-implement", "claude-test"]) {
     const text = read(actions[label]);
-    assert.match(text, /--draft/, label);
+    assert.match(text, /-X POST repos\/<repo>\/pulls/, label);
+    assert.match(text, /-F draft=true/, label);
     assert.match(text, /`claude\/<number>-<slug>`/, label);
     assert.match(text, /fork/, label);
     assert.match(section(text, "Output"), /not run/, label);
@@ -186,14 +190,28 @@ test("no command pages through results with --paginate and filters each page wit
   assert.ok(section(protocol, "3. Check the labeler").includes("| jq -s"));
 });
 
-test("the task text comes from one answer, and a retitle or an unreadable history stops the run", () => {
+test("the task text is read once, before the claim, and any change after the label stops the run", () => {
+  // GraphQL is closed to cloud sessions, so lastEditedAt is out of reach. A
+  // label sets the item's updated_at to its own time, and the claim moves it,
+  // so the item is read in step 3, before step 4 removes the label.
+  const labeler = section(protocol, "3. Check the labeler");
+  assert.match(labeler, /\{title, body, updated_at\}/);
+  assert.match(labeler, /`updated_at` is later than/);
+  assert.match(labeler, /`refused`/);
   const vouches = section(protocol, "What a label vouches for");
-  assert.match(vouches, /title\s+body\s+lastEditedAt\s+editor\{login\}/);
-  assert.match(vouches, /`renamed`/);
+  assert.match(vouches, /step 3/);
   assert.match(vouches, /never read the title or the body again/i);
-  assert.doesNotMatch(vouches, /could not check it/);
   assert.match(vouches, /`failed`/);
   assert.match(section(protocol, "8. Do the action"), /What a label vouches for/);
+});
+
+test("no instruction uses GraphQL, which the cloud proxy refuses", () => {
+  // `gh pr` and `gh issue` run on GraphQL; the proxy answers 403 to all of it.
+  for (const path of ["actions/protocol.md", "routine/prompt.md", ...Object.values(actions)]) {
+    const text = read(path);
+    assert.doesNotMatch(text, /\bgh (pr|issue) /, path);
+    assert.doesNotMatch(text, /graphql/i, path);
+  }
 });
 
 test("a retry continues on the branch and the draft that already exist", () => {

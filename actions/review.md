@@ -23,7 +23,7 @@ The protocol has already refused a pull request from a fork, so the branch under
 ## Steps
 
 1. Create no branch, change no file, and push nothing. You may run the code and its tests in this sandbox to confirm a finding.
-2. Read the whole diff (`gh pr diff <number>`), then the code around each change: what calls it, what it calls, and the tests. A change that looks right alone can break its caller.
+2. Read the whole diff (`gh api repos/<repo>/pulls/<number> -H "Accept: application/vnd.github.diff"`), then the code around each change: what calls it, what it calls, and the tests. A change that looks right alone can break its caller.
 3. Look for what would hurt someone:
    - **Correctness:** wrong results, unhandled inputs, broken error paths, races, an edge the change newly makes reachable.
    - **Security:** unchecked input reaching a shell, a query, a path or a template; a secret written to a log or to the repository; a permission that became wider; a dependency or a workflow that runs code nobody reviewed.
