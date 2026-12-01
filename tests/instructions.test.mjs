@@ -324,3 +324,10 @@ test("refine replaces a different type label rather than adding a second", () =>
   const output = section(read(actions["claude-refine"]), "Output");
   assert.match(output, /-X DELETE repos\/<repo>\/issues\/<number>\/labels\//);
 });
+
+test("a claude-refine run assigns no one, and still removes no assignee", () => {
+  const step6 = section(protocol, "6. Post the status comment");
+  assert.match(step6, /`claude-refine` run assigns no one/);
+  assert.match(step6, /never remove an assignee/);
+  assert.match(read(actions["claude-refine"]), /assign no one|assigns no one/i);
+});
