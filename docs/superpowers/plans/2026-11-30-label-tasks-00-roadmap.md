@@ -22,16 +22,18 @@ None blocks plan 01. All block plan 02.
       2026-11-30, by Claude at the owner's request, as a one-off.
 - [x] Create the agent account, with two-factor authentication on. Done on
       2026-11-30: `jwall-engineering-agent`.
-- [ ] Install the Claude GitHub App (`github.com/apps/claude`) on the four
+- [x] Install the Claude GitHub App (`github.com/apps/claude`) on the four
       organizations. Its button is "Install & Authorize", which links
       claude.ai to GitHub as whoever clicks it, so this comes before the next
-      step.
-- [ ] Connect claude.ai to GitHub as the agent account, last.
+      step. Done on 2026-11-30, on all four, with all repositories.
+- [x] Connect claude.ai to GitHub as the agent account, last. Done on
+      2026-11-30, by the owner's word; the pilot's first run confirms it.
 - [ ] Confirm usage credits are off at claude.ai/settings/usage.
 - [ ] Log `gh` in as the agent account on the owner's machine as well
       (`gh auth login`, then `gh auth switch` back), so `prepare-repo.sh` can
       accept invitations, and the pilot can test GitHub's gates as the agent
       account. Recommended.
-- [ ] Create the cloud environment from `environment/setup.sh`, once plan 01's
+- [x] Create the cloud environment from `environment/setup.sh`, once plan 01's
       task 4 has merged: network Limited with package managers, no
-      environment variables.
+      environment variables. Created on 2026-11-30: "JWall Engineering Agent
+      Production". Its network and variables are checked in plan 02, task 1.
