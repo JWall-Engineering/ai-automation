@@ -41,7 +41,7 @@ There is one sensible way. Refine is a fifth action, `actions/refine.md`, run by
 
 ## How it works
 
-- **Config:** add `claude-refine` to `labels` in `config/tasks.json`. `/sync` creates the label and puts it in the routine's trigger filters, which are rendered from that list.
+- **Config:** add `claude-refine` to `labels` in `config/tasks.json`. The owner's `scripts/prepare-repo.sh` creates the label in each repository. `/sync` then puts it in the routine's trigger filters, which are rendered from that list. The order matters: `/sync` disables the routine of a repository missing a configured label.
 - **Protocol:** every "four labels" becomes five. Refine's output is the edited issue itself, so it posts no findings comment. The status comment, in the state `done`, says in at most five lines: the type chosen, the number of assumptions, the related issues found, and a wrong-repository note if there is one. `blocked` is only for a note too empty to have any reading. For example, a title alone that names nothing in the repository.
 - **Edits, all through REST:**
   - `PATCH repos/<repo>/issues/<number>` with `title` and `body`
