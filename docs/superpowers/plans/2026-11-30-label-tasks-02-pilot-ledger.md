@@ -22,7 +22,7 @@ What plan 02 found, as it found it. The plan is [`2026-11-30-label-tasks-02-pilo
 | 4 | Can a routine have no schedule? | **Yes.** `create` accepted a body with neither `cron_expression` nor `run_once_at`, and the triggers fire it | `/sync`, then the runs on #23 |
 | 5 | The event for a label on a draft pull request | Open: task 6 | |
 | 6 | The session link | **`https://claude.ai/code/<CLAUDE_CODE_REMOTE_SESSION_ID>`**, a `cse_…` id, opens the session for the owner, although the routines API lists the session as `claude.ai/code/session_…`. Refused when signed out: **not yet checked** | Owner, 2026-12-01 |
-| 7 | The controls audit | Open: task 5 | |
+| 7 | The controls audit | **Done, 2026-12-01.** Every GitHub gate held; an agent can still start a workflow and push a changed workflow file to its own branch. The owner has to read it | Runbook, "The controls audit"; #38 |
 | 8 | Is `raw.githubusercontent.com` reachable on Limited? | **Yes.** Every run fetched `protocol.md` with `curl -fsSL` | Run logs |
 
 ## Other findings
