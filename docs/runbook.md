@@ -190,7 +190,7 @@ An agent is the agent account: the write role on one repository, reached through
 | The apply roles | `environment:prod` | No. `prod` deploys from `main` only, and the owner is its required reviewer (`platform` #66) |
 | `LIVE_APP_PRIVATE_KEY` | `prod` only | No |
 | `RELEASE_BOT_CLIENT_ID`, `RELEASE_BOT_PRIVATE_KEY` | The `release` environment: `main` only, no reviewer. The organization's copies no longer reach the hub (ai-automation #79, Jaws v0.89.0) | No. Verified: Release Please succeeds from the environment alone |
-| `UPGRADES_APP_PRIVATE_KEY` | A repository secret. The upgrade runs in `release`, but Jaws passes the key as `app-private-key`, which no environment secret can be named | **Yes**, until Jaws reads it from the environment (#79) |
+| `UPGRADES_APP_PRIVATE_KEY` | The `release` environment. Jaws v0.90.0 takes it under that name, and the repository secret is deleted (#79) | No. Verified: the upgrade mints its App token from the environment alone |
 | `COMMENTS_APP_PRIVATE_KEY` | A repository secret that pull request CI needs | **Yes**, accepted: that App only posts and edits comments |
 
 The `jaws` `publish` environment and the `braveheart-databricks` `prod` environment also have the owner as required reviewer (plan 03, tasks 2 and 3).
