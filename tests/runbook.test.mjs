@@ -87,3 +87,7 @@ test("the security model lists what holds by instruction alone, including whose 
 test("the runbook contains no email address", () => {
   assert.doesNotMatch(runbook, /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i);
 });
+
+test("the runbook says the routine's model wins over ANTHROPIC_MODEL", () => {
+  assert.match(runbook, /`ANTHROPIC_MODEL`[^\n]*no effect/);
+});

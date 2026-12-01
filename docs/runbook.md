@@ -53,7 +53,7 @@ The usual loop: label an issue `claude-implement`, read the draft pull request, 
 
 Every run uses one model at one effort level, set in two places that must agree:
 
-- **The model** is `routine.model` in `config/tasks.json`. `/sync` writes it into each routine.
+- **The model** is `routine.model` in `config/tasks.json`. `/sync` writes it into each routine, and the routine's model is what runs: the cloud environment's `ANTHROPIC_MODEL` has no effect while the routine names one (tested 2026-12-01: the environment said Sonnet, the run was Opus). To change it, change the config through a pull request and run `/sync`. Never choose a model that can need usage credits.
 - **The effort** is `routine.effort` in `config/tasks.json`, and the cloud environment's variable `CLAUDE_CODE_EFFORT_LEVEL`, which is what takes effect: the routines API has no effort field, and that variable outranks every other effort setting. To change it, change both: the config through a pull request, the variable in the environment's settings at claude.ai/code. The footer on the next run shows the level that ran.
 
 It is the one variable the environment holds. Never put a secret there: every session in the environment can read it.
@@ -62,7 +62,7 @@ It is the one variable the environment holds. Never put a secret there: every se
 
 Each run posts one status comment on the item, from the agent account, and edits it as it goes. Once it starts work it also assigns the agent account to the item, so the item and its board card show who is on it. Its state is one of `running`, `done`, `blocked`, `failed` and `refused`. `blocked` means the agent stopped on purpose and needs something from you: the comment says what.
 
-The comment is short on purpose: its state, a link to the session, and a few lines. Its last line, like the last line of everything the agent posts, is a small footer with the model, the effort, when the run started and how long it took, such as `claude-opus-5-5 · effort medium · started 2026-12-01 03:39 UTC · 59 s`. An effort that does not match `routine.effort` shows as `(expected medium)`. The detail is in the draft pull request's description, the review or the findings comment, each of which links the session too. The agent posts no progress updates.
+The comment is short on purpose: its state, a link to the session, and a few lines. Its last line, like the last line of everything the agent posts, is a small footer with the model, the effort, when the run started and how long it took, such as `claude-opus-5-5 · effort medium · started 2026-12-01 03:39 UTC · 59 s`. A model or an effort that does not match the config shows its expected value, such as `(expected medium)`. The detail is in the draft pull request's description, the review or the findings comment, each of which links the session too. The agent posts no progress updates.
 
 **On the board.** Each organization's board is named in `config/tasks.json` (`organizations.<org>.board`). The agent never touches it: cloud sessions cannot reach GitHub Projects. The board's own automations move the card: the agent's draft pull request (`Closes #<number>`) links to the issue and moves it, and merging or closing moves it to `DONE`. A `blocked` run does not move its card; the status comment and the agent's assignment show it. Add an item to the board yourself, or turn on the board's "Auto-add to project" workflow for the repository. For a new organization, create its board with the columns `BACKLOG`, `IN PROGRESS`, `BLOCKED` and `DONE`, and name it in the config through a pull request.
 

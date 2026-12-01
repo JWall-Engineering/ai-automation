@@ -45,10 +45,10 @@ gh api "repos/<repo>/issues/<number>/timeline?per_page=100" --paginate \
 
 `gh` prints a long timeline one page at a time. `jq -s` reads every page, so `last` is the last labelling on the whole item, not the last on each page. Keep the timeline: "What a label vouches for" reads it again.
 
-The maintainer is the login under `owner` in `config/tasks.json`, in the repository you fetched this file from. Its address is this file's, with `actions/protocol.md` replaced by `config/tasks.json`. Fetch it the same way, with `curl -fsSL`, and read only `owner` and `routine.effort` from it. Keep the effort for the footer (see "The status comment"):
+The maintainer is the login under `owner` in `config/tasks.json`, in the repository you fetched this file from. Its address is this file's, with `actions/protocol.md` replaced by `config/tasks.json`. Fetch it the same way, with `curl -fsSL`, and read only `owner`, `routine.model` and `routine.effort` from it. Keep the model and the effort for the footer (see "The status comment"):
 
 ```sh
-curl -fsSL <address> | jq -r '.owner, .routine.effort'
+curl -fsSL <address> | jq -r '.owner, .routine.model, .routine.effort'
 ```
 
 Go on only when the login that applied the label is that one, and is not your own. Otherwise remove the label (step 4's command), post one status comment in the state `refused` that says only the maintainer can apply the label, and stop. If you cannot fetch it, post one status comment in the state `failed` that says the maintainer could not be checked, and stop.
@@ -202,7 +202,7 @@ One comment per run tells the maintainer where the run stands and how to reach i
 - `<state>` is one of `running`, `done`, `blocked`, `failed`, `refused`.
 - `<session link>` is `https://claude.ai/code/<its value>`, from the environment variable `CLAUDE_CODE_REMOTE_SESSION_ID`. The maintainer opens it to follow along or to step in. If the variable is not set, leave the link out and give the time you started, in UTC, in its place.
 - The last line is the footer. It tells the maintainer how the run ran:
-  - `<model>` is the model id you run as, as your system information states it, such as `claude-opus-5-5`.
+  - `<model>` is the model id you run as, as your system information states it, such as `claude-opus-5-5`. If it differs from `routine.model` in the configuration from step 3, add the expected one: `claude-sonnet-5-5 (expected claude-opus-5-5)`.
   - `<effort>` is the value of the environment variable `CLAUDE_CODE_EFFORT_LEVEL`, or `not set`. If it is not set or differs from `routine.effort` in the configuration from step 3, add the expected level: `effort not set (expected medium)`.
   - `<start>` is when you started, in UTC, as `2026-12-01 03:39 UTC`.
   - `<duration>` is how long the run took when you last edit the comment, such as `1 min 05 s`, and `running` until then.
