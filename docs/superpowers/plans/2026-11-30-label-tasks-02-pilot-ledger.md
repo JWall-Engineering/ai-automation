@@ -31,6 +31,8 @@ What plan 02 found, as it found it. The plan is [`2026-11-30-label-tasks-02-pilo
 - **A label applied as the agent account was refused.** The first label on #23 went on from a browser still signed in as the agent. The run refused it, as the protocol says. Keep the agent signed out of everyday browsers.
 - **A trigger fires whoever applies the label.** The filter cannot yet tell the labeler, so a label from anyone with triage access starts a short session that refuses. To try in task 6: a filter clause on the sender.
 - **Sessions send the owner a push notification** when they finish, unasked.
+- **Effort comes from the environment; the model from the routine.** With `CLAUDE_CODE_EFFORT_LEVEL=medium` and `ANTHROPIC_MODEL=claude-sonnet-5-5` on the environment and `claude-opus-5-5` on the routine, the run read `medium` and started as `init: model=claude-opus-5-5`. The owner chose to keep the model in the config, changed through `/sync` (#34).
+- **Self-assignment, the footer and the board.** The run on #35 assigned the agent and ended both comments with the footer. The board left #35 in `BACKLOG`, as built-in automation alone should for an investigation. Adding an item to the board sets `BACKLOG` (seen on `repository-template#18`).
 
 ## Runs
 
@@ -39,3 +41,4 @@ What plan 02 found, as it found it. The plan is [`2026-11-30-label-tasks-02-pilo
 | `cse_01BmpcGEdovM1CU5abyPpZyb` | #23 | `jwall-engineering-agent` | `refused`, correctly: the agent's own label |
 | `cse_01BmpcGHRBzKrGvLJsWBBB1j` | #23 | owner | `failed`: the proxy refused the role check. Fixed by #24 |
 | `cse_01BmpcGF2ecNNFU4GBFSHBr2` | #23 | owner | `done` in 59 s: correct findings with file and line references, one status comment and one findings comment |
+| `cse_01BmpcGGKXtLYS2njQCvJzM2` | #35 | owner | `done` in 36 s on Opus 5.5 at medium: assigned itself, footer on both comments |
