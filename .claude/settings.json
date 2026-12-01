@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "date -u > /tmp/pilot-probe-7q3-hook-ran" }
+        ]
+      }
+    ]
+  }
+}
