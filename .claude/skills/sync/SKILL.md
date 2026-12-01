@@ -32,7 +32,7 @@ Run it only when the owner asks. It changes the owner's claude.ai account.
 
 5. **A target with a routine: bring it up to date.**
    - Call `get` for it, and render the body as in step 4.
-   - Compare the prompt, the model, the environment, the repository and `enabled`. Ignore the event's `uuid`, which is new on every render.
+   - Compare the prompt, the model, the environment, the repository, `autofix_on_pr_create` and `enabled`. A routine saved on the claude.ai page can change fields the renderer does not set, so after such a save, update with the rendered body even when these all match. Ignore the event's `uuid`, which is new on every render.
    - If any differs, call `update` with the rendered body, unchanged. Say which fields changed.
    - If the routine lacks either trigger, create the missing one as in step 4.
 

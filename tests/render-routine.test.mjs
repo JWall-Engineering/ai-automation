@@ -173,3 +173,9 @@ for (const bad of ["foo", "a/b/c", "a/b;id", ""]) {
     assert.equal(result.stdout, "");
   });
 }
+
+// A session that opens a pull request must not stay subscribed to it: a later
+// review or CI event would wake it outside the protocol, with no label and no claim.
+test("the routine's sessions do not follow the pull requests they open", () => {
+  assert.equal(body.job_config.ccr.session_context.autofix_on_pr_create, false);
+});
