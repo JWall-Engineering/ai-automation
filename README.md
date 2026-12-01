@@ -22,7 +22,7 @@ Each onboarded repository has one routine in Claude Code Cloud. A `claude-*` lab
 | `environment/setup.sh` | The cloud environment's setup script |
 | `docs/runbook.md` | Setup, use, troubleshooting, onboarding and the security model |
 
-The shell scripts in `scripts/` run under `#!/usr/bin/env bash` and need bash 3.2 or later, so the bash macOS ships with is enough.
+The shell scripts in `scripts/` run under `#!/usr/bin/env bash` and need bash 3.2 or later, as [`scripts/lib.sh`](scripts/lib.sh) states, so the bash macOS ships with is enough.
 
 Start with the [runbook](docs/runbook.md). The reasons behind the design are in the [spec](docs/superpowers/specs/2026-11-30-label-driven-claude-tasks-design.md), and what has shipped is in the [roadmap](docs/superpowers/plans/2026-11-30-label-tasks-00-roadmap.md).
 
