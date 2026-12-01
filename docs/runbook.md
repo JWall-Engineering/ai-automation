@@ -30,7 +30,7 @@ All of this is the owner's. Do it once.
 
 ## Using the labels
 
-Apply one label to an open issue or pull request. You must have the admin or maintain role; a label from anyone else is refused.
+Apply one label to an open issue or pull request. Only you can start a run: the run refuses a label applied by anyone but the `owner` in `config/tasks.json`. It also refuses an item that changed after you labelled it, even by a comment, so label it once it says what you want, and apply the label again if it refuses.
 
 | Label | On an issue | On a pull request | Changes code |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ The comment is short on purpose: its state, a link to the session, and a few lin
 | The run started | The label is gone; the status comment says `running`, with the session's link |
 | It finished | The status comment says `done` and links the draft pull request, the review or the findings |
 | It failed | The status comment says `failed`, why, and that applying the label again retries |
-| It would not start | The status comment says `refused` and why: conflicting labels, a labeler who is not a maintainer, a run already in progress, text edited after labelling, or a fork |
+| It would not start | The status comment says `refused` and why: conflicting labels, a labeler who is not a maintainer, a run already in progress, the item changed after labelling, or a fork |
 | It died midway (usage limit, crash) | The status comment still says `running`; the session's link shows what happened |
 | It is waiting on a permission prompt | The status comment still says `running`; answer the prompt from the session's link |
 | It never started | The label is still on the item, with no status comment |
@@ -124,7 +124,8 @@ A pull request that changes `actions/` or `routine/prompt.md` says what an agent
 | The status stays at `running` | The run is waiting on a permission prompt | Open the session's link and answer it |
 | | The run died midway | Open the session's link to see why. Apply the label again; after six hours the old status no longer blocks |
 | The status says `refused` | Two `claude-*` labels were on the item | Apply one |
-| | The label was applied by someone without the admin or maintain role | Apply it yourself |
+| | The label was applied by someone other than the `owner` in `config/tasks.json`, the agent account included | Apply it yourself, signed in to GitHub as yourself |
+| | The item changed after it was labelled: an edit, a comment or another label | Apply the label again |
 | | A run is already in progress on the item | Wait for it, then apply the label again |
 | | The pull request comes from a fork | Not handled. Push its branch into the repository and open the pull request yourself |
 | A label on a pull request does nothing | Someone else opened it: Dependabot, or a stranger. The trigger fires only for your pull requests and the agent account's | The same: open it yourself from a branch in the repository |
@@ -148,7 +149,7 @@ An agent is the agent account: the write role on one repository, reached through
 | A stranger's pull request never starts a run | The pull request trigger fires only for pull requests the owner or the agent account opened; the protocol also refuses a fork | Enforced by the trigger. **Not yet verified** |
 | No deploying | The deploy gate: the owner is a required reviewer of each deployment environment | Enforced once that repository's settings script has run |
 | No change to settings, rulesets, secrets or webhooks | The write role cannot | Enforced |
-| Only a maintainer starts a run | GitHub lets only people with triage access label; the protocol refuses a label from anyone without the admin or maintain role, the agent account included | Enforced against strangers; by instruction against the agent itself |
+| Only a maintainer starts a run | GitHub lets only people with triage access label; the protocol refuses a label from anyone but the `owner` in `config/tasks.json`, the agent account included. A label from anyone else still starts a short session, which refuses | Enforced against strangers; by instruction against the agent itself |
 | No starting a workflow | Instruction, and the session's own action classifier. One that deploys still stops at the deploy gate | **Not enforced** |
 | No changing a workflow file on its own branch | Instruction, and the session's own action classifier | **Not enforced** |
 | No push to a branch a person made, and no force-push | Instruction, and the session's own action classifier. The write role can push to any branch a rule does not protect, the release App's branch included | **Not enforced** |

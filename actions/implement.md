@@ -39,7 +39,7 @@ If nothing on the pull request asks for a change, set the status to `done` and s
 7. Push the branch, then open the pull request as a draft:
 
    ```sh
-   gh pr create --draft --base <base> --head <branch> --title "<title>" --body-file <file>
+   gh api -X POST repos/<repo>/pulls -f base=<base> -f head=<branch> -f title="<title>" -F body=@<file> -F draft=true --jq .html_url
    ```
 
    The title and every section of the body follow the repository's rules and its pull request template.

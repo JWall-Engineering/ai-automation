@@ -38,7 +38,7 @@ Where your commits go depends on the pull request's branch:
 8. Commit as the repository's rules say, push the branch, and open the pull request as a draft:
 
    ```sh
-   gh pr create --draft --base <base> --head <branch> --title "<title>" --body-file <file>
+   gh api -X POST repos/<repo>/pulls -f base=<base> -f head=<branch> -f title="<title>" -F body=@<file> -F draft=true --jq .html_url
    ```
 
 ## Output

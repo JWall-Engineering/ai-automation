@@ -11,7 +11,7 @@ The task is the bug or the question in the issue's title and body: why something
 The task is the question raised on the pull request, as "What a label vouches for" in the protocol defines it. Often it is a failing check. Read the run before the code:
 
 ```sh
-gh pr checks <number>
+gh api repos/<repo>/commits/$(gh api repos/<repo>/pulls/<number> --jq .head.sha)/check-runs --jq '.check_runs[] | {name, conclusion, html_url}'
 gh run view <run-id> --log-failed
 ```
 
