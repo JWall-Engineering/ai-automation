@@ -85,7 +85,7 @@ Open issues from the forms: **Bug**, **Feature** or **Task**. Blank issues are o
 Releases are managed by [Release Please](https://github.com/googleapis/release-please).
 
 - One version for the whole repository (`release-type: simple`), tagged `vX.Y.Z`, starting at `v0.1.0`. Release Please owns `CHANGELOG.md` and `version.txt`; nobody edits them by hand.
-- On every push to `main`, the `release-please` workflow opens or updates a release pull request titled `chore(release): release X.Y.Z`, authored by `jwall-engineering-releases[bot]` so CI runs on it. Its credentials are the organization secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY`.
+- On every push to `main`, the `release-please` workflow opens or updates a release pull request titled `chore(release): release X.Y.Z`, authored by `jwall-engineering-releases[bot]` so CI runs on it. Its credentials, `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` for the organization's release App `jwall-engineering-releases`, are secrets of the repository's `release` environment, which deploys from `main` only.
 - **Merging the Release Please pull request is the deliberate, human-reviewed act that releases a version.** Nobody creates tags by hand.
 - A release is a record, not a deployment: agents read `actions/` from `main`, so a change is live when its pull request merges.
 
