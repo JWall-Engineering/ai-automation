@@ -107,7 +107,8 @@ install_shellcheck() {
 # Claude Code's managed settings, which no file in a repository can override.
 # A run on a pull request starts at its head, so without them the head's
 # CLAUDE.md loads and its .claude/settings.json hooks run before the protocol
-# (pilot, task 6, row 9). The protocol reads a repository's rules itself, from
+# (pilot, task 6, row 9); its own skills, agents and .mcp.json servers load
+# too (#67). The protocol reads a repository's rules itself, from
 # its default branch (step 7), so excluding them here loses nothing.
 MANAGED_SETTINGS=/etc/claude-code/managed-settings.json
 
@@ -115,6 +116,7 @@ managed_settings() {
   cat <<'JSON'
 {
   "disableAllHooks": true,
+  "strictPluginOnlyCustomization": true,
   "claudeMdExcludes": [
     "**/CLAUDE.md",
     "**/CLAUDE.local.md",
