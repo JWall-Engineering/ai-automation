@@ -105,8 +105,8 @@ test("every action file opens by naming its label", () => {
   }
 });
 
-test("review and investigate say they create no branch and change no file", () => {
-  for (const label of ["claude-review", "claude-investigate"]) {
+test("review, investigate and refine say they create no branch and change no file", () => {
+  for (const label of ["claude-review", "claude-investigate", "claude-refine"]) {
     const steps = section(read(actions[label]), "Steps");
     assert.match(steps, /no branch/i, label);
     assert.match(steps, /change no file/i, label);
@@ -263,4 +263,39 @@ test("the protocol explains the board, which the agent never edits, and when to 
   assert.match(board, /`blocked`/);
   assert.match(board, /not comfortable/);
   assert.match(section(protocol, "9. Edit the status comment"), /- `blocked`:/);
+});
+
+test("the protocol no longer counts four labels", () => {
+  assert.doesNotMatch(protocol, /four labels/);
+});
+
+test("refine edits the issue through REST and never creates a label", () => {
+  const text = read(actions["claude-refine"]);
+  assert.match(text, /-X PATCH repos\/<repo>\/issues\/<number>/);
+  assert.match(text, /-X POST repos\/<repo>\/issues\/<number>\/labels/);
+  assert.doesNotMatch(text, /POST repos\/<repo>\/labels/);
+  assert.match(text, /\.github\/ISSUE_TEMPLATE/);
+});
+
+test("refine keeps the owner's note, lists its assumptions, and guesses rather than asks", () => {
+  const text = read(actions["claude-refine"]);
+  assert.match(text, /### Original note/);
+  assert.match(text, /### Assumptions/);
+  assert.match(text, /already has an? `### Original note`/i);
+  assert.match(text, /empty body|no body/i);
+  assert.match(text, /Problem, Proposal, Done when/);
+  assert.match(text, /smaller reading/);
+});
+
+test("refine refuses a pull request and posts no findings comment", () => {
+  const text = read(actions["claude-refine"]);
+  assert.match(section(text, "On a pull request"), /`refused`/);
+  assert.match(section(text, "Output"), /no findings comment/i);
+  assert.match(section(text, "Output"), /another repository/i);
+});
+
+test("refine keeps what the owner wrote in an issue already in form sections", () => {
+  const text = read(actions["claude-refine"]);
+  assert.match(text, /already in .*sections/i);
+  assert.match(text, /never drop|do not drop/i);
 });
