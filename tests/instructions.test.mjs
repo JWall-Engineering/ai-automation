@@ -234,3 +234,11 @@ test("no instruction file contains an email address", () => {
     assert.doesNotMatch(read(path), /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i, path);
   }
 });
+
+test("everything an agent posts ends with a footer saying how it ran", () => {
+  const status = section(protocol, "The status comment");
+  assert.ok(status.includes("<sub><model> · effort <effort> · started <start> · <duration></sub>"), status);
+  assert.match(status, /CLAUDE_CODE_EFFORT_LEVEL/);
+  assert.match(status, /`routine\.effort`/);
+  assert.match(status, /Every comment, review and pull request description you post ends with the footer/);
+});

@@ -43,3 +43,8 @@ test("the agent account and the environment are set, and the agent is not the ow
   assert.notEqual(config.agent.toLowerCase(), config.owner.toLowerCase());
   assert.match(config.routine.environment_id, /^env_[A-Za-z0-9]+$/);
 });
+
+test("the routine names an effort level the model accepts", () => {
+  // Set on the cloud environment as CLAUDE_CODE_EFFORT_LEVEL; the routines API has no effort field.
+  assert.ok(["low", "medium", "high", "xhigh", "max"].includes(config.routine.effort), config.routine.effort);
+});
