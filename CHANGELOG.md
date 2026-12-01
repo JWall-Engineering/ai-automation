@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.4.0...v0.5.0) (2026-12-01)
+
+
+### Features
+
+* **actions:** forbid changing claude config files unless the task is about them ([#66](https://github.com/JWall-Engineering/ai-automation/issues/66)) ([48388e9](https://github.com/JWall-Engineering/ai-automation/commit/48388e99a64c8a9fad695ffd3e280b17f2a1cc8c))
+* **environment:** turn off repository hooks and claude.md through managed settings ([#71](https://github.com/JWall-Engineering/ai-automation/issues/71)) ([77ab5c3](https://github.com/JWall-Engineering/ai-automation/commit/77ab5c3b1cf5881ae3848fc0c835847a55903cfd))
+
 ## [0.4.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.3.0...v0.4.0) (2026-12-01)
 
 
