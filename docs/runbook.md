@@ -60,7 +60,7 @@ It is the one variable the environment holds. Never put a secret there: every se
 
 ## Reading a run's status
 
-Each run posts one status comment on the item, from the agent account, and edits it as it goes. Its state is one of `running`, `done`, `failed` and `refused`.
+Each run posts one status comment on the item, from the agent account, and edits it as it goes. Once it starts work it also assigns the agent account to the item, so the item and its board card show who is on it. Its state is one of `running`, `done`, `failed` and `refused`.
 
 The comment is short on purpose: its state, a link to the session, and a few lines. Its last line, like the last line of everything the agent posts, is a small footer with the model, the effort, when the run started and how long it took, such as `claude-opus-5-5 · effort medium · started 2026-12-01 03:39 UTC · 59 s`. An effort that does not match `routine.effort` shows as `(expected medium)`. The detail is in the draft pull request's description, the review or the findings comment, each of which links the session too. The agent posts no progress updates.
 

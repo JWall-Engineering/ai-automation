@@ -242,3 +242,11 @@ test("everything an agent posts ends with a footer saying how it ran", () => {
   assert.match(status, /`routine\.effort`/);
   assert.match(status, /Every comment, review and pull request description you post ends with the footer/);
 });
+
+test("a run assigns its own account once it has the item, and no one else", () => {
+  const post = section(protocol, "6. Post the status comment");
+  assert.ok(post.includes("-X POST repos/<repo>/issues/<number>/assignees"), post);
+  assert.match(post, /your own login/);
+  assert.match(post, /never assign anyone else/i);
+  assert.match(post, /never remove/i);
+});
