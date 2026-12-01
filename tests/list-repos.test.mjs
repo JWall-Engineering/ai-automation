@@ -77,3 +77,12 @@ test("prints nothing and succeeds when no repository qualifies", () => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, "");
 });
+
+test("refuses an argument with exit 2 and the usage line, without calling gh", () => {
+  const gh = stubGh([]);
+  const result = runScript("list-repos.sh", ["Acme"], { gh });
+  assert.equal(result.status, 2);
+  assert.equal(result.stdout, "");
+  assert.equal(result.stderr, "usage: list-repos.sh\n");
+  assert.deepEqual(gh.calls(), []);
+});
