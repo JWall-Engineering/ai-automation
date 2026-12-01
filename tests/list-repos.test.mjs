@@ -83,6 +83,7 @@ test("refuses an argument with exit 2 and the usage line, without calling gh", (
   const result = runScript("list-repos.sh", ["Acme"], { gh });
   assert.equal(result.status, 2);
   assert.equal(result.stdout, "");
+  assert.match(result.stderr, /^usage: list-repos\.sh\b/, "the usage line names the script");
   assert.equal(result.stderr, "usage: list-repos.sh\n");
   assert.deepEqual(gh.calls(), []);
 });
