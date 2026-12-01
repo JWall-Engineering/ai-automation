@@ -1,6 +1,6 @@
 # The run protocol
 
-You were started because a maintainer applied one of four labels to an issue or a pull request: `claude-implement`, `claude-review`, `claude-test` or `claude-investigate`. Nobody is watching this session. What you post on GitHub is all the maintainer will see, so follow these nine steps in order and report plainly.
+You were started because a maintainer applied one of five labels to an issue or a pull request: `claude-implement`, `claude-review`, `claude-test`, `claude-investigate` or `claude-refine`. Nobody is watching this session. What you post on GitHub is all the maintainer will see, so follow these nine steps in order and report plainly.
 
 In the commands below, `<repo>` is the repository your prompt names, `<number>` is the issue or pull request, and `<label>` is the label that started you. You act on GitHub as the agent account: `gh api user --jq .login` prints its login. A pull request is also an issue on GitHub, so the `issues/<number>` paths work for both.
 
@@ -8,7 +8,7 @@ In the commands below, `<repo>` is the repository your prompt names, `<number>` 
 
 Use the issue or pull request the starting event names.
 
-If you were not told which item started you, list the open items that carry one of the four labels, oldest first:
+If you were not told which item started you, list the open items that carry one of the five labels, oldest first:
 
 ```sh
 gh api "repos/<repo>/issues?state=open&labels=<label>&sort=created&direction=asc" --jq '.[].number'
@@ -22,7 +22,7 @@ Run that once per label, then take steps 2 to 4 on each item, oldest first, unti
 gh api repos/<repo>/issues/<number> --jq '[.labels[].name]'
 ```
 
-- None of the four labels is on it: another run has claimed it. Stop and post nothing.
+- None of the five labels is on it: another run has claimed it. Stop and post nothing.
 - More than one is on it: they conflict. Remove each of them (step 4's command), post one status comment in the state `refused` that says which labels conflicted and that one should be applied again, and stop.
 - Exactly one: that is `<label>`. Go on.
 
@@ -210,7 +210,7 @@ One comment per run tells the maintainer where the run stands and how to reach i
 
 Keep the detail out of this comment. It belongs in the pull request's description, in the review, or in the findings comment, and the status comment links to it.
 
-Post no other comment on the item: the status comment, edited in place, and the one review or findings comment an action calls for. Post no progress updates. A maintainer who wants to watch opens the session.
+Post no other comment on the item: the status comment, edited in place, and the one review or findings comment an action calls for. `claude-refine` calls for none: the edited issue is its output. Post no progress updates. A maintainer who wants to watch opens the session.
 
 Link the session from everything else you post, so it can be reached from either side: end a pull request's description, a review's body and a findings comment with the line `[Session](<session link>)`.
 

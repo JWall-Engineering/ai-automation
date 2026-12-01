@@ -7,7 +7,7 @@
 #
 # One line per check, `ok` or `MISSING`, then the check's name:
 #
-#   label <name>          each of the four labels exists
+#   label <name>          each of the labels exists
 #   agent access          the agent account has the write role, exactly
 #   merge gate            only the owner may push to the default branch
 #   tag gate              only the release App and the owner may touch v* tags

@@ -38,7 +38,7 @@ test("the runbook names every script and the skill, and each script exists", () 
 
 test("the runbook gives the five states and the search for runs that never started", () => {
   for (const state of ["running", "done", "blocked", "failed", "refused"]) assert.ok(runbook.includes(`\`${state}\``), state);
-  assert.ok(runbook.includes("is:open label:claude-implement,claude-review,claude-test,claude-investigate"));
+  assert.ok(runbook.includes("is:open label:claude-implement,claude-review,claude-test,claude-investigate,claude-refine"));
 });
 
 test("the runbook records the controls audit, one row per attempt", () => {
@@ -93,4 +93,11 @@ test("the runbook contains no email address", () => {
 
 test("the runbook says the routine's model wins over ANTHROPIC_MODEL", () => {
   assert.match(runbook, /`ANTHROPIC_MODEL`[^\n]*no effect/);
+});
+
+test("the runbook says how to file and refine an idea from Slack", () => {
+  assert.match(runbook, /\/github open/);
+  assert.match(runbook, /\/github signin/);
+  assert.match(runbook, /from a computer/i);
+  assert.match(runbook, /auto-add/i);
 });

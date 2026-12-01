@@ -6,10 +6,10 @@ import { test } from "node:test";
 // instruction tests. These hold it to what GitHub and the plan accept.
 const config = JSON.parse(readFileSync(new URL("../config/tasks.json", import.meta.url), "utf8"));
 
-test("the config names the four labels, each with a color and a description GitHub accepts", () => {
+test("the config names the five labels, each with a color and a description GitHub accepts", () => {
   assert.deepEqual(
     config.labels.map((label) => label.name),
-    ["claude-implement", "claude-review", "claude-test", "claude-investigate"],
+    ["claude-implement", "claude-review", "claude-test", "claude-investigate", "claude-refine"],
   );
   for (const label of config.labels) {
     assert.match(label.color, /^[0-9a-f]{6}$/, label.name);

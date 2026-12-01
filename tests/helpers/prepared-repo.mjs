@@ -1,5 +1,5 @@
 // The stub `gh` responses of `Acme/app`, a repository that is fully prepared
-// under fixtureConfig(): the four labels, the agent with the write role, the
+// under fixtureConfig(): the labels, the agent with the write role, the
 // merge gate, the tag gate, and one environment, `prod`, with the owner as its
 // required reviewer.
 //

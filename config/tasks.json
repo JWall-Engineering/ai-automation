@@ -35,6 +35,11 @@
       "name": "claude-investigate",
       "color": "d97757",
       "description": "Claude investigates this and reports findings; it changes no code"
+    },
+    {
+      "name": "claude-refine",
+      "color": "d97757",
+      "description": "Claude turns a rough issue into a complete one; it changes no code"
     }
   ],
   "routine": {
