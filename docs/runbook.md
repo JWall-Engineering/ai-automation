@@ -121,6 +121,8 @@ ok      tag gate
 ok      deploy gate prod
 ```
 
+A deployment environment passes `deploy gate` only with you as its required reviewer. An environment listed in `gates.secrets_environments` (the hub's `release`) holds keys for jobs on the default branch and deploys nothing. It passes `secrets gate` instead, when it deploys from the default branch alone.
+
 `MISSING agent access` straight after a first run usually means the invitation has not been accepted yet. A `deploy gate` line appears only for a repository with a deployment environment. It is `MISSING` until that repository's own `scripts/apply-repo-settings.sh` makes you a required reviewer of the environment; `prepare-repo.sh` never touches an environment.
 
 `scripts/list-repos.sh` prints the target repositories.

@@ -13,6 +13,8 @@
 #   tag gate              only the release App and the owner may touch v* tags
 #   deploy gate <name>    each deployment environment has the owner as a
 #                         required reviewer (no line when there is none)
+#   secrets gate <name>   each secrets environment (gates.secrets_environments)
+#                         deploys from the default branch alone
 #
 # Exit 0 when every line is ok, 1 when any is MISSING or GitHub fails, 2 on
 # wrong usage or an unset configuration value.
@@ -31,6 +33,7 @@ app_slug="$(release_app "$repo")"
 tag_ruleset="$(require_config '.gates.tag_ruleset' gates.tag_ruleset)"
 tag_pattern="$(require_config '.gates.tag_pattern' gates.tag_pattern)"
 labels="$(config '.labels[].name')"
+secrets_environments="$(config '.gates.secrets_environments[]?')"
 
 failed=0
 ok() { printf '%-8s%s\n' ok "$1"; }
@@ -120,16 +123,32 @@ else
   missing "tag gate"
 fi
 
-# The deploy gate: every environment has the owner as a required reviewer.
+# The deploy gate: every environment has the owner as a required reviewer. A
+# secrets environment (gates.secrets_environments) holds keys for jobs on the
+# default branch and deploys nothing, so it needs no reviewer: it passes when it
+# deploys from the default branch alone.
 if get "repos/$repo/environments"; then
   gated="$(jq -r --arg owner "$owner" '
     .environments[]?
     | [.name, (any(.protection_rules[]?;
-        .type == "required_reviewers" and any(.reviewers[]?; .reviewer.login == $owner)) | tostring)]
+        .type == "required_reviewers" and any(.reviewers[]?; .reviewer.login == $owner)) | tostring),
+       ((.deployment_branch_policy.custom_branch_policies // false) | tostring)]
     | @tsv' <<< "$BODY")"
-  while IFS=$'\t' read -r name has_reviewer; do
+  while IFS=$'\t' read -r name has_reviewer custom; do
     [[ -n "$name" ]] || continue
-    if [[ "$has_reviewer" == "true" ]]; then
+    if grep -qxF -- "$name" <<< "$secrets_environments"; then
+      only_default=false
+      if [[ "$custom" == "true" ]] \
+        && get "repos/$repo/environments/$name/deployment-branch-policies"; then
+        only_default="$(jq -r --arg branch "$branch" \
+          '[.branch_policies[]? | [.type // "branch", .name]] == [["branch", $branch]]' <<< "$BODY")"
+      fi
+      if [[ "$only_default" == "true" ]]; then
+        ok "secrets gate $name"
+      else
+        missing "secrets gate $name"
+      fi
+    elif [[ "$has_reviewer" == "true" ]]; then
       ok "deploy gate $name"
     else
       missing "deploy gate $name"

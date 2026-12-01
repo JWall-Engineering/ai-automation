@@ -51,5 +51,9 @@
     "schedule": {},
     "pull_request_events": ["pull_request.labeled", "pull_request.labeled.draft"]
   },
-  "gates": { "tag_ruleset": "release-tags", "tag_pattern": "refs/tags/v*" }
+  "gates": {
+    "tag_ruleset": "release-tags",
+    "tag_pattern": "refs/tags/v*",
+    "secrets_environments": ["release"]
+  }
 }
