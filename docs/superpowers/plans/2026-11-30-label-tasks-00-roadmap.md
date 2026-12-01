@@ -28,7 +28,8 @@ None blocks plan 01. All block plan 02.
       step. Done on 2026-11-30, on all four, with all repositories.
 - [x] Connect claude.ai to GitHub as the agent account, last. Done on
       2026-11-30, by the owner's word; the pilot's first run confirms it.
-- [ ] Confirm usage credits are off at claude.ai/settings/usage.
+- [x] Confirm usage credits are off at claude.ai/settings/usage. Done on
+      2026-11-30, by the owner's word.
 - [ ] Log `gh` in as the agent account on the owner's machine as well
       (`gh auth login`, then `gh auth switch` back), so `prepare-repo.sh` can
       accept invitations, and the pilot can test GitHub's gates as the agent
