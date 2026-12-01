@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.3.0...v0.4.0) (2026-12-01)
+
+
+### Features
+
+* **actions:** add claude-refine to turn a rough issue into a complete one ([#48](https://github.com/JWall-Engineering/ai-automation/issues/48)) ([1202a56](https://github.com/JWall-Engineering/ai-automation/commit/1202a56b22e8cc4eec33c16be9b0f509e2bdb103))
+* **actions:** flag a model that differs from the config ([#36](https://github.com/JWall-Engineering/ai-automation/issues/36)) ([4d05f9b](https://github.com/JWall-Engineering/ai-automation/commit/4d05f9bdb403c47d2938cbbf888bb4919cc80682))
+* **actions:** leave issues refined by claude-refine unassigned ([#57](https://github.com/JWall-Engineering/ai-automation/issues/57)) ([1d6b689](https://github.com/JWall-Engineering/ai-automation/commit/1d6b68960b85dc87c9066fde33fbcf21e5e3e0c8))
+
+
+### Bug Fixes
+
+* **routine:** stop sessions from following the pull requests they open ([#58](https://github.com/JWall-Engineering/ai-automation/issues/58)) ([6194bc8](https://github.com/JWall-Engineering/ai-automation/commit/6194bc825206eee56cea26096f10e7b45c5fd6f0))
+
 ## [0.3.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.2.0...v0.3.0) (2026-12-01)
 
 
