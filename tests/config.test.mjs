@@ -48,3 +48,13 @@ test("the routine names an effort level the model accepts", () => {
   // Set on the cloud environment as CLAUDE_CODE_EFFORT_LEVEL; the routines API has no effort field.
   assert.ok(["low", "medium", "high", "xhigh", "max"].includes(config.routine.effort), config.routine.effort);
 });
+
+test("each organization's board, where it has one, is named by number and title", () => {
+  assert.deepEqual(config.organizations["JWall-Engineering"].board, { number: 1, title: "JWall Engineering" });
+  assert.deepEqual(config.organizations["Jaws-Platform"].board, { number: 1, title: "JAWS" });
+  for (const [name, org] of Object.entries(config.organizations)) {
+    if (!("board" in org)) continue;
+    assert.ok(Number.isInteger(org.board.number) && org.board.number > 0, name);
+    assert.ok(typeof org.board.title === "string" && org.board.title.length > 0, name);
+  }
+});

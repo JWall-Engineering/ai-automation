@@ -3,8 +3,14 @@
   "owner": "jwallace145",
   "agent": "jwall-engineering-agent",
   "organizations": {
-    "JWall-Engineering": { "release_app": "jwall-engineering-releases" },
-    "Jaws-Platform": { "release_app": "jaws-platform-release-bot" },
+    "JWall-Engineering": {
+      "release_app": "jwall-engineering-releases",
+      "board": { "number": 1, "title": "JWall Engineering" }
+    },
+    "Jaws-Platform": {
+      "release_app": "jaws-platform-release-bot",
+      "board": { "number": 1, "title": "JAWS" }
+    },
     "Braveheart-Chess": { "release_app": "braveheart-chess-release-bot" },
     "Pi-Mathematical-Reasoning": { "release_app": "pi-release-bot" }
   },

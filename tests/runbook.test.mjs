@@ -36,8 +36,8 @@ test("the runbook names every script and the skill, and each script exists", () 
   assert.ok(runbook.includes("/sync"));
 });
 
-test("the runbook gives the four states and the search for runs that never started", () => {
-  for (const state of ["running", "done", "failed", "refused"]) assert.ok(runbook.includes(`\`${state}\``), state);
+test("the runbook gives the five states and the search for runs that never started", () => {
+  for (const state of ["running", "done", "blocked", "failed", "refused"]) assert.ok(runbook.includes(`\`${state}\``), state);
   assert.ok(runbook.includes("is:open label:claude-implement,claude-review,claude-test,claude-investigate"));
 });
 

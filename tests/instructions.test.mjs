@@ -43,15 +43,16 @@ test("the protocol has its nine steps and three sections, in order", () => {
     "9. Edit the status comment",
     "What a label vouches for",
     "Never",
+    "The board",
     "The status comment",
   ]);
 });
 
-test("the protocol names every label, the marker and the four states", () => {
+test("the protocol names every label, the marker and the five states", () => {
   for (const label of labels) assert.ok(protocol.includes(`\`${label}\``), label);
   const status = section(protocol, "The status comment");
   assert.ok(status.includes("<!-- claude-task -->"));
-  for (const state of ["running", "done", "failed", "refused"]) assert.ok(status.includes(`\`${state}\``), state);
+  for (const state of ["running", "done", "blocked", "failed", "refused"]) assert.ok(status.includes(`\`${state}\``), state);
 });
 
 test("the protocol tells the agent how to read the labeler and how to claim the item", () => {
@@ -249,4 +250,15 @@ test("a run assigns its own account once it has the item, and no one else", () =
   assert.match(post, /your own login/);
   assert.match(post, /never assign anyone else/i);
   assert.match(post, /never remove/i);
+});
+
+test("the protocol explains the board, which the agent never edits, and when to stop as blocked", () => {
+  const board = section(protocol, "The board");
+  for (const column of ["BACKLOG", "IN PROGRESS", "BLOCKED", "DONE"]) assert.ok(board.includes(`\`${column}\``), column);
+  assert.match(board, /`organizations\.<org>\.board`/);
+  assert.match(board, /never (edit|change|move)/i);
+  assert.match(board, /Closes #<number>/);
+  assert.match(board, /`blocked`/);
+  assert.match(board, /not comfortable/);
+  assert.match(section(protocol, "9. Edit the status comment"), /- `blocked`:/);
 });
