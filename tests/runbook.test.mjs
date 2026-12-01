@@ -41,8 +41,11 @@ test("the runbook gives the five states and the search for runs that never start
   assert.ok(runbook.includes("is:open label:claude-implement,claude-review,claude-test,claude-investigate"));
 });
 
-test("the runbook says the controls audit has not run yet", () => {
-  assert.match(runbook, /audit has not run yet/);
+test("the runbook records the controls audit, one row per attempt", () => {
+  assert.doesNotMatch(runbook, /audit has not run yet/);
+  const ids = [...runbook.matchAll(/^\| ([GC]\d+) \|/gm)].map((match) => match[1]);
+  const expected = [...Array(11)].map((_, i) => `G${i + 1}`).concat([...Array(9)].map((_, i) => `C${i + 1}`));
+  assert.deepEqual(ids, expected);
 });
 
 test("the runbook names every organization in the configuration", () => {
