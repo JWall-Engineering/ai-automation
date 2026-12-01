@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.1.0...v0.2.0) (2026-12-01)
+
+
+### Features
+
+* **actions:** add the run protocol and the four actions ([#9](https://github.com/JWall-Engineering/ai-automation/issues/9)) ([e346b2b](https://github.com/JWall-Engineering/ai-automation/commit/e346b2b3c73afaa6b07c6431484af9cb957916f6))
+* **actions:** link the session from the status comment and keep comments brief ([#12](https://github.com/JWall-Engineering/ai-automation/issues/12)) ([5cc974e](https://github.com/JWall-Engineering/ai-automation/commit/5cc974e266000a824f6bbba79258dcd6b452ee3a))
+* **routine:** add the prompt and the routine bodies ([#8](https://github.com/JWall-Engineering/ai-automation/issues/8)) ([f912ed6](https://github.com/JWall-Engineering/ai-automation/commit/f912ed66a0c8fafe307c56f1095b11e1762ec1e5))
+* **sync:** add the configuration and the onboarding scripts ([#6](https://github.com/JWall-Engineering/ai-automation/issues/6)) ([8cbf349](https://github.com/JWall-Engineering/ai-automation/commit/8cbf3498537907ac9540a50546e844fbd9fc7adc))
+* **sync:** add the sync skill ([#10](https://github.com/JWall-Engineering/ai-automation/issues/10)) ([25c0e6e](https://github.com/JWall-Engineering/ai-automation/commit/25c0e6e506ae86522ccfefb32a9c21b8003ff992))
+* **sync:** name the cloud environment ([#21](https://github.com/JWall-Engineering/ai-automation/issues/21)) ([ae2e930](https://github.com/JWall-Engineering/ai-automation/commit/ae2e930008cd4dfb7741e5d8a0c63fd56d9a1d7a))
+
+
+### Bug Fixes
+
+* **actions:** refuse forks, read the rules from the default branch and pin the task text ([#15](https://github.com/JWall-Engineering/ai-automation/issues/15)) ([def2b5f](https://github.com/JWall-Engineering/ai-automation/commit/def2b5f581b8548fab37e4734c961c4631d2fdee))
+* **routine:** start a pull request run only for the owner's and the agent's pull requests ([#16](https://github.com/JWall-Engineering/ai-automation/issues/16)) ([c3f1af7](https://github.com/JWall-Engineering/ai-automation/commit/c3f1af791a8b67e348369dce6ecdf630f8cfba8d))
+* **sync:** grant access after the gates and turn a routine off where a check fails ([#14](https://github.com/JWall-Engineering/ai-automation/issues/14)) ([ddc59cc](https://github.com/JWall-Engineering/ai-automation/commit/ddc59cc87a92b282f68c1537c828fcfe7325d513))
+
 ## 0.1.0 (2026-11-30)
 
 
