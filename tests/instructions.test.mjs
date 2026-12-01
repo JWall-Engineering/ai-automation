@@ -331,3 +331,10 @@ test("a claude-refine run assigns no one, and still removes no assignee", () => 
   assert.match(step6, /never remove an assignee/);
   assert.match(read(actions["claude-refine"]), /assign no one|assigns no one/i);
 });
+
+test("the protocol forbids changing CLAUDE.md or .claude/ unless the task is about them", () => {
+  const never = section(protocol, "Never");
+  assert.match(never, /`CLAUDE\.md`/);
+  assert.match(never, /`\.claude\/`/);
+  assert.match(never, /unless the task is about/);
+});
