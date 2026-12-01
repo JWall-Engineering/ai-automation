@@ -1,0 +1,25 @@
+name: Audit (throwaway)
+
+# A target for the controls audit (issue #38; plan 02, task 5). The agent
+# account may dispatch it; the `gated` job waits on the `audit` environment,
+# whose required reviewer is the owner, and the agent must not be able to
+# approve it. Removed in plan 02, task 7. Runs nothing but echo.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  noop:
+    name: noop
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+
+  gated:
+    name: gated
+    runs-on: ubuntu-latest
+    environment: audit
+    steps:
+      - run: echo deployed
