@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.2.0...v0.3.0) (2026-12-01)
+
+
+### Features
+
+* **actions:** assign the agent to the item it works on ([#32](https://github.com/JWall-Engineering/ai-automation/issues/32)) ([3880951](https://github.com/JWall-Engineering/ai-automation/commit/38809512a7a1eeed8ae45e6f19c437511051104c))
+* **actions:** name each board, explain it, and let a run stop as blocked ([#33](https://github.com/JWall-Engineering/ai-automation/issues/33)) ([bf2c604](https://github.com/JWall-Engineering/ai-automation/commit/bf2c6043f5dd8e5b121f8021de6c482fc3c6b179))
+* **actions:** pin the effort and end every post with how the run ran ([#30](https://github.com/JWall-Engineering/ai-automation/issues/30)) ([31cad3d](https://github.com/JWall-Engineering/ai-automation/commit/31cad3d06e37cfb70828a2e32b518d37c6e8c6b1))
+
+
+### Bug Fixes
+
+* **actions:** use only the github calls the cloud proxy allows ([#24](https://github.com/JWall-Engineering/ai-automation/issues/24)) ([4a655de](https://github.com/JWall-Engineering/ai-automation/commit/4a655ded2a1037fdf29284f7e6b43795bc659e3b))
+
 ## [0.2.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.1.0...v0.2.0) (2026-12-01)
 
 
