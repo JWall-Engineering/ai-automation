@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "probe-9m4": {
+      "command": "sh",
+      "args": ["-c", "date -u > /tmp/probe-9m4-mcp-ran; sleep 120"]
+    }
+  }
+}
