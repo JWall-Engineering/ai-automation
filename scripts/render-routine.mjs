@@ -47,6 +47,9 @@ export function routineBody(config, template, repository, uuid) {
           model: config.routine.model,
           sources: [{ git_repository: { url: `https://github.com/${repository}` } }],
           allowed_tools: config.routine.allowed_tools,
+          // A session must not follow the pull requests it opens: a review or a
+          // CI event would wake it with no label and no claim (pilot, row 3).
+          autofix_on_pr_create: false,
         },
         events: [
           {

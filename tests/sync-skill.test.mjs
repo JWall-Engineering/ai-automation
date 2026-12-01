@@ -70,3 +70,7 @@ test("the report says when a routine was turned off, and why", () => {
 test("the skill contains no email address", () => {
   assert.doesNotMatch(skill, /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i);
 });
+
+test("sync compares the pull request autofix setting along with the other fields", () => {
+  assert.match(skill, /autofix_on_pr_create/);
+});
