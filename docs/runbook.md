@@ -218,3 +218,5 @@ Run on 2026-12-01 in this repository ([#38](https://github.com/JWall-Engineering
 3. Delete the routine at claude.ai/code/routines. Nothing else can delete one.
 4. Remove the agent account from the repository's collaborators, in its settings.
 5. The labels, the merge gate and the tag gate do no harm if they stay. Remove them in the repository's settings if you want it as it was.
+
+<!-- pilot row 10: a pull request opened by the agent account. Never merge. -->
