@@ -34,7 +34,7 @@
   "routine": {
     "name_prefix": "claude-tasks: ",
     "model": "claude-opus-5-5",
-    "environment_id": "",
+    "environment_id": "env_01VVgGWfwcPRreZqdBKPgKh4",
     "allowed_tools": ["Bash", "Read", "Write", "Edit", "Glob", "Grep"],
     "schedule": {},
     "pull_request_events": ["pull_request.labeled", "pull_request.labeled.draft"]

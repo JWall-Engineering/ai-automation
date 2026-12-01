@@ -37,3 +37,9 @@ test("the home repository is in one of the organizations", () => {
 test("the config holds no email address", () => {
   assert.doesNotMatch(JSON.stringify(config), /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i);
 });
+
+test("the agent account and the environment are set, and the agent is not the owner", () => {
+  assert.match(config.agent, /^[A-Za-z0-9-]+$/);
+  assert.notEqual(config.agent.toLowerCase(), config.owner.toLowerCase());
+  assert.match(config.routine.environment_id, /^env_[A-Za-z0-9]+$/);
+});
