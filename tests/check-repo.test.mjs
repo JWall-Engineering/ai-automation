@@ -166,3 +166,44 @@ test("accepts a repository whose name starts with a dot", () => {
   const result = check(dotted, { repo: "Acme/.github" });
   assert.equal(result.status, 0, result.stderr + result.stdout);
 });
+
+// A secrets environment holds keys for jobs on the default branch and deploys
+// nothing, so it needs no reviewer: it passes when it deploys from the default
+// branch alone (plan 03, the hub's `release`).
+const withRelease = (policies) => [
+  ...preparedRepo({
+    environments: JSON.stringify({
+      environments: [
+        { name: "prod", protection_rules: [{ type: "required_reviewers", reviewers: [{ reviewer: { login: "the-owner" } }] }] },
+        { name: "release", deployment_branch_policy: { protected_branches: false, custom_branch_policies: true }, protection_rules: [{ type: "branch_policy" }] },
+      ],
+    }),
+  }),
+  {
+    match: `^api repos/${REPO}/environments/release/deployment-branch-policies --paginate$`,
+    stdout: JSON.stringify({ total_count: policies.length, branch_policies: policies }),
+  },
+];
+const secretsConfig = () => {
+  const config = fixtureConfig();
+  return { ...config, gates: { ...config.gates, secrets_environments: ["release"] } };
+};
+
+test("a secrets environment that deploys from the default branch alone passes with no reviewer", () => {
+  const result = check(withRelease([{ name: "main", type: "branch" }]), { config: secretsConfig() });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.ok(result.lines.includes("ok      secrets gate release"), result.stdout);
+  assert.ok(!result.stdout.includes("deploy gate release"), result.stdout);
+});
+
+test("a secrets environment that also deploys from another branch is missing", () => {
+  const result = check(withRelease([{ name: "main", type: "branch" }, { name: "claude/*", type: "branch" }]), { config: secretsConfig() });
+  assert.equal(result.status, 1);
+  assert.ok(result.lines.includes("MISSING secrets gate release"), result.stdout);
+});
+
+test("an environment not named as a secrets environment still needs the owner's review", () => {
+  const result = check(withRelease([{ name: "main", type: "branch" }]));
+  assert.equal(result.status, 1);
+  assert.ok(result.lines.includes("MISSING deploy gate release"), result.stdout);
+});
