@@ -146,7 +146,14 @@ For a repository in an organization that's already set up. About ten minutes, mo
      ```
 
    - An environment that only holds keys for `main` and deploys nothing (like the hub's `release`) needs no reviewer. List its name under `gates.secrets_environments` in `config/tasks.json` instead.
-3. **Release secrets** (JWall-Engineering): `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` reach only the repositories ticked on them. **You** tick the new repository on both, at the organization's Settings → Secrets and variables → Actions, or Release Please fails (#86).
+3. **Release keys:** the repository's settings script (from the template) creates its `release` environment, `main` only. Then put the org's release App keys in that environment. Never use org or repository secrets for them (#85):
+
+   ```sh
+   gh secret set RELEASE_BOT_CLIENT_ID   -R <owner>/<repo> --env release --body "$(gh api apps/<release-app-slug> --jq .client_id)"
+   gh secret set RELEASE_BOT_PRIVATE_KEY -R <owner>/<repo> --env release < <the org's release App .pem>
+   ```
+
+   Check first that the environment's only branch policy is `main`. A key in an environment without that rule can be read from any branch.
 4. **You run** `scripts/prepare-repo.sh <owner>/<repo>` from this repository. Every line of its check must be `ok`.
 5. **Ask Claude Code for** `/sync <owner>/<repo>`. Its table must show the routine `created` and two triggers.
 6. **Board:** if the organization's board auto-adds from named repositories only, add this one to its auto-add workflow (#54).
@@ -165,7 +172,7 @@ About thirty minutes. Most steps are yours, because they use your organization-o
    ```
 
    `release_app` is the slug of the organization's release App (the tag gate exempts it); leave out `board` if it has none. Merge it, then `scripts/list-repos.sh` lists the organization's repositories.
-2. **You** create the release App and its secrets, as the other organizations have them. Prefer keeping the keys in a `release` environment per repository (#85) over organization secrets that every branch can read.
+2. **You** create the release App and keep its `.pem` key safe. Its keys go into each repository's `release` environment (step 3 above), never into organization secrets.
 3. **You** create a board, if the organization should have one, with the Status columns `BACKLOG`, `IN PROGRESS`, `BLOCKED` and `DONE`.
 4. **Install the Claude GitHub App** on the organization (`github.com/apps/claude/installations/new`, "All repositories"), signed in as yourself.
 5. **Then connect claude.ai to GitHub as the agent account again** (One-time setup, step 3). The install in step 4 linked claude.ai to you, and every routine would then act as you. Check afterwards that a run's `gh api user` is the agent's login.
