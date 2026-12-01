@@ -94,3 +94,10 @@ test("the runbook contains no email address", () => {
 test("the runbook says the routine's model wins over ANTHROPIC_MODEL", () => {
   assert.match(runbook, /`ANTHROPIC_MODEL`[^\n]*no effect/);
 });
+
+test("the runbook says how to file and refine an idea from Slack", () => {
+  assert.match(runbook, /\/github open/);
+  assert.match(runbook, /\/github signin/);
+  assert.match(runbook, /from a computer/i);
+  assert.match(runbook, /auto-add/i);
+});

@@ -6,7 +6,7 @@ Parts of this page describe behavior that is built but has not run yet. They are
 
 ## What this is
 
-In an onboarded repository, a maintainer applies one of four labels to an issue or a pull request. Claude then does the work in Claude Code Cloud, on the owner's Claude subscription, and reports on the item.
+In an onboarded repository, a maintainer applies one of five labels to an issue or a pull request. Claude then does the work in Claude Code Cloud, on the owner's Claude subscription, and reports on the item.
 
 The pieces:
 
@@ -38,6 +38,7 @@ Apply one label to an open issue or pull request. Only you can start a run: the 
 | `claude-review` | Reviews the code the issue names | Reviews the diff for correctness, security and maintainability | No |
 | `claude-test` | Adds or improves the tests the issue asks for | Adds tests for the pull request's changes | Yes, as a draft pull request |
 | `claude-investigate` | Investigates the bug or question and reports | Investigates the question raised on it, such as a failing check | No |
+| `claude-refine` | Rewrites a rough issue into its form sections, with assumptions listed | Refused | No |
 
 What to know before you label:
 
@@ -57,6 +58,17 @@ Every run uses one model at one effort level, set in two places that must agree:
 - **The effort** is `routine.effort` in `config/tasks.json`, and the cloud environment's variable `CLAUDE_CODE_EFFORT_LEVEL`, which is what takes effect: the routines API has no effort field, and that variable outranks every other effort setting. To change it, change both: the config through a pull request, the variable in the environment's settings at claude.ai/code. The footer on the next run shows the level that ran.
 
 It is the one variable the environment holds. Never put a secret there: every session in the environment can read it.
+
+### From your phone
+
+Ideas you have away from the desk can be filed from Slack, and `claude-refine` turns the few words you typed into a complete issue.
+
+1. **Once, from a computer:** add GitHub's app to your Slack workspace (Slack → Apps → GitHub → Add). Slack's phone app cannot install apps.
+2. **Once:** in Slack, run `/github signin` and connect your own GitHub account, never the agent account. The issues are opened as whoever is signed in, and a run refuses a label applied by anyone but you.
+3. **Each idea:** run `/github open <org>/<repo>`, write a title and a line or two, and pick the label `claude-refine`. Choose the repository there: a run cannot move an issue to another one.
+4. **Once per board:** turn on the board's auto-add workflow (the board → Workflows → Auto-add to project, filter `is:issue`), so new issues land in `BACKLOG`. A run cannot reach the board.
+
+The run rewrites the issue into the repository's form sections, adds the type label, links related issues, and lists every gap it filled under **Assumptions**. Your note stays word for word under **Original note**. It changes no code: read the issue, correct an assumption if one is wrong, and apply `claude-implement` or `claude-investigate` when you want the work done.
 
 ## Reading a run's status
 
@@ -92,7 +104,7 @@ A `running` status blocks a new run on the same item for six hours. After that i
 
 Two commands, in this order, from a checkout of this repository on `main`.
 
-1. **You run** `scripts/prepare-repo.sh <owner>/<repo>`. It looks first, and refuses a default branch that already has branch protection it did not write, changing nothing there. Then it creates the four labels, restricts pushes to the default branch to you, adds the `release-tags` ruleset, and only then gives the agent account the write role and accepts its invitation. So the agent never holds access to a repository without both gates. It ends with the check below. With no argument it prepares every target repository.
+1. **You run** `scripts/prepare-repo.sh <owner>/<repo>`. It looks first, and refuses a default branch that already has branch protection it did not write, changing nothing there. Then it creates the labels, restricts pushes to the default branch to you, adds the `release-tags` ruleset, and only then gives the agent account the write role and accepts its invitation. So the agent never holds access to a repository without both gates. It ends with the check below. With no argument it prepares every target repository.
 2. **You ask Claude Code for** `/sync <owner>/<repo>`. It runs the check, then creates the repository's routine and its two triggers. It skips a repository that is not prepared.
 
 `scripts/check-repo.sh <owner>/<repo>` prints one line per requirement and changes nothing:

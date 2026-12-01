@@ -11,7 +11,7 @@
 #   1. Looks before it changes anything: at the default branch's protection,
 #      the release App and the rulesets. Protection this script did not write
 #      is left alone, and the repository is refused untouched.
-#   2. Creates or updates the four labels.
+#   2. Creates or updates the labels.
 #   3. The merge gate: restricts pushes to the default branch to the owner, so
 #      only the owner can merge.
 #   4. The tag gate: a ruleset that lets only the organization's release App
