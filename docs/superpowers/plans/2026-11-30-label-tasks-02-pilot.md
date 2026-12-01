@@ -8,6 +8,8 @@
 
 **Tech Stack:** `gh`, the scripts and the `/sync` skill from plan 01, Claude Code's `RemoteTrigger` tool, Claude Code Cloud.
 
+**Ledger:** [`2026-11-30-label-tasks-02-pilot-ledger.md`](2026-11-30-label-tasks-02-pilot-ledger.md), where every task records what it found.
+
 **Spec:** [`../specs/2026-11-30-label-driven-claude-tasks-design.md`](../specs/2026-11-30-label-driven-claude-tasks-design.md). Roadmap: [`2026-11-30-label-tasks-00-roadmap.md`](2026-11-30-label-tasks-00-roadmap.md).
 
 ## Global Constraints
