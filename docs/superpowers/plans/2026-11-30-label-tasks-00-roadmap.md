@@ -10,7 +10,7 @@ one found.
 | # | Plan | Delivers | Starts when | Status |
 | --- | --- | --- | --- | --- |
 | 01 | [The home repository](2026-11-30-label-tasks-01-home-repository.md) | `JWall-Engineering/ai-automation`: the instructions, the scripts and their tests, the `/sync` skill, the setup script, the runbook | The design is approved | Done, 2026-11-30 |
-| 02 | [The pilot](2026-11-30-label-tasks-02-pilot.md) | The eight unknowns settled, the controls audit, and the four actions run end to end in `ai-automation` | Plan 01 is merged and the owner's prerequisites are done | Written; waiting on the prerequisites |
+| 02 | [The pilot](2026-11-30-label-tasks-02-pilot.md) | The eight unknowns settled, the controls audit, and the four actions run end to end in `ai-automation` | Plan 01 is merged and the owner's prerequisites are done | In progress, from 2026-11-30 |
 | 03 | The deploy gate and the hub | A required reviewer on the three deployment environments; the hub onboarded and the four actions run there | The owner has read the audit | Not written |
 | 04 | The remaining repositories | Every target repository prepared and synced; one action tried in each organization; issue #43 closed; follow-ups filed | Plan 03 is done | Not written |
 
@@ -30,10 +30,10 @@ None blocks plan 01. All block plan 02.
       2026-11-30, by the owner's word; the pilot's first run confirms it.
 - [x] Confirm usage credits are off at claude.ai/settings/usage. Done on
       2026-11-30, by the owner's word.
-- [ ] Log `gh` in as the agent account on the owner's machine as well
+- [x] Log `gh` in as the agent account on the owner's machine as well
       (`gh auth login`, then `gh auth switch` back), so `prepare-repo.sh` can
       accept invitations, and the pilot can test GitHub's gates as the agent
-      account. Recommended.
+      account. Recommended. Done on 2026-11-30.
 - [x] Create the cloud environment from `environment/setup.sh`, once plan 01's
       task 4 has merged: network Limited with package managers, no
       environment variables. Created on 2026-11-30: "JWall Engineering Agent
