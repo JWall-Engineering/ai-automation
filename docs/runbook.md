@@ -182,6 +182,19 @@ An agent is the agent account: the write role on one repository, reached through
 
 **What remains possible.** A pull request from a branch of the same repository runs that repository's CI with its non-environment secrets, and an agent's branch is such a branch. In `JWall-Engineering/platform`, CI also gives a pull request the plan roles and runs the pull request's own image, so the code of an agent's pull request can read what the plan roles read. A workflow file changed on an agent's branch could read the comments App's key and the organization's release App key. The apply roles stay out of reach: they trust only an environment, which the deploy gate holds. Anyone with write access could always do this; what is new is that text an agent reads could steer it there.
 
+**The hub, before onboarding (plan 03, 2026-12-01).** What a branch the agent pushes to `JWall-Engineering/platform` can reach. Its cloud roles come from the Jaws foundation stack in its image. Each trusts the hub's subject in two forms, the name form and the ID form.
+
+| Role or secret | Trusts or is held by | Reachable from an agent's branch |
+| --- | --- | --- |
+| The plan roles (infra, data access, monitoring, bots, Databricks, sites) | `pull_request` | **Yes**, by any pull request's CI, by design. They read Terraform state and the Databricks client secret |
+| The apply roles | `environment:prod` | No. `prod` deploys from `main` only, and the owner is its required reviewer (`platform` #66) |
+| `LIVE_APP_PRIVATE_KEY` | `prod` only | No |
+| `RELEASE_BOT_CLIENT_ID`, `RELEASE_BOT_PRIVATE_KEY` | The `release` environment: `main` only, no reviewer. The organization's copies no longer reach the hub (ai-automation #79, Jaws v0.89.0) | No. Verified: Release Please succeeds from the environment alone |
+| `UPGRADES_APP_PRIVATE_KEY` | A repository secret. The upgrade runs in `release`, but Jaws passes the key as `app-private-key`, which no environment secret can be named | **Yes**, until Jaws reads it from the environment (#79) |
+| `COMMENTS_APP_PRIVATE_KEY` | A repository secret that pull request CI needs | **Yes**, accepted: that App only posts and edits comments |
+
+The `jaws` `publish` environment and the `braveheart-databricks` `prod` environment also have the owner as required reviewer (plan 03, tasks 2 and 3).
+
 **Privacy.** No cloud session has the privacy hook that runs on the owner's machine. In the cloud a repository's privacy rules hold by instruction alone, and the agent posts to public repositories. The protocol forbids writing an email address or a private value in anything posted.
 
 ### The controls audit
