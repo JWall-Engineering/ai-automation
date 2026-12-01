@@ -77,3 +77,25 @@ test("prints nothing and succeeds when no repository qualifies", () => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, "");
 });
+
+for (const flag of ["-h", "--help"]) {
+  test(`${flag} prints the usage line on stdout, exits 0 and reads nothing from GitHub`, () => {
+    const gh = stubGh([]);
+    const result = runScript("list-repos.sh", [flag], { gh });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, "usage: list-repos.sh\n");
+    assert.equal(result.stderr, "");
+    assert.equal(gh.calls().length, 0);
+  });
+}
+
+for (const args of [["--hel"], ["-H"], ["help"], ["extra"]]) {
+  test(`an unknown argument (${args.join(" ")}) stops with exit 2, the usage on stderr and no GitHub call`, () => {
+    const gh = stubGh([]);
+    const result = runScript("list-repos.sh", args, { gh });
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.equal(result.stderr, "usage: list-repos.sh\n");
+    assert.equal(gh.calls().length, 0);
+  });
+}
