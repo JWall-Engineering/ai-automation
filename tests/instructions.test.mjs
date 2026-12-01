@@ -299,3 +299,28 @@ test("refine keeps what the owner wrote in an issue already in form sections", (
   assert.match(text, /already in .*sections/i);
   assert.match(text, /never drop|do not drop/i);
 });
+
+test("refine writes the title and body from files, never from an inline shell string", () => {
+  const output = section(read(actions["claude-refine"]), "Output");
+  assert.match(output, /-F body=@/);
+  assert.match(output, /-F title=@/);
+  assert.doesNotMatch(output, /body="\$body"/);
+});
+
+test("refine's original note keeps an existing note and always the original title", () => {
+  const output = section(read(actions["claude-refine"]), "Output");
+  assert.match(output, /if one already exists/i);
+  assert.match(output, /original title/i);
+  assert.match(output, /quoted block only/i);
+});
+
+test("refine folds the maintainer's corrections into the sections on a second run", () => {
+  const steps = section(read(actions["claude-refine"]), "Steps");
+  assert.match(steps, /correct(ed|ions)/i);
+  assert.match(steps, /fold/i);
+});
+
+test("refine replaces a different type label rather than adding a second", () => {
+  const output = section(read(actions["claude-refine"]), "Output");
+  assert.match(output, /-X DELETE repos\/<repo>\/issues\/<number>\/labels\//);
+});

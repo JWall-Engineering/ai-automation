@@ -26,7 +26,8 @@ Refining is for issues. Set the status to `refused`, say that `claude-refine` ap
 6. Work from what the note gives you:
    - **An empty body, or no body:** work from the title and the repository.
    - **An issue already in form sections:** tighten what is there and fill the empty sections. Never drop what the maintainer wrote: their words stay in their section, or in the original note.
-   - **An issue that already has a `### Original note`:** it was refined before. Keep that note exactly as it is, and do not quote the current body as a new original note.
+   - **An issue that already has a `### Original note`:** it was refined before. Keep that note exactly as it is, and do not quote the current body as a new original note. The note is its quoted block only: the old session line and footer below it are dropped, and the new ones written.
+   - **Corrections since the last run:** the maintainer may have corrected a line under `### Assumptions` or added text to the body before labelling again. Fold each correction into the section it belongs to, and remove that line from the assumptions: a corrected guess is no longer a guess.
 7. End `blocked` only when no reading of the note is possible, such as a title alone that names nothing in this repository. Say what one more sentence from the maintainer would need to say.
 
 ## Output
@@ -48,20 +49,28 @@ Build the new body from the text you read in step 3 of the protocol, never from 
 
 ### Original note
 
-> <the body you read in step 3, quoted line by line, or the title when the body was empty>
+> <the original title, then the body you read in step 3, each quoted line by line; if one already exists, that note unchanged (see step 6)>
 
 [Session](<session link>)
 
 <sub><footer></sub>
 ```
 
-Then write it to the issue, with a clear and specific title, and add the type label of the form you chose:
+The session line and the footer follow the protocol's rules, including when the session link is not set. The original note is the quoted block only: the original title on its first line, then the body.
+
+The body quotes text you did not write, so it never goes through a shell string. Write the new title and the new body to two files outside the repository, with your file-writing tool or a quoted heredoc (`<<'EOF'`), the title file on one line with no trailing newline, then send them:
 
 ```sh
-gh api -X PATCH repos/<repo>/issues/<number> -f title="$title" -f body="$body"
+gh api -X PATCH repos/<repo>/issues/<number> -F title=@<title-file> -F body=@<body-file>
 gh api -X POST repos/<repo>/issues/<number>/labels -f 'labels[]=<type label>'
 ```
 
-Use only labels the repository already has. Never create a label, and never add a `claude-*` one.
+The title is clear and specific, and replaces the old one, which survives in the original note. Use only labels the repository already has: if the form's label does not exist, add none and say so in the status comment. If the issue carries another form's type label, remove it, so the issue has one type:
+
+```sh
+gh api -X DELETE repos/<repo>/issues/<number>/labels/<other type label>
+```
+
+Never create a label, never add or remove a `claude-*` one, and remove no label that is not a form's type label.
 
 Post no findings comment: the edited issue is the output. The status comment, in the state `done`, says in at most five lines: the form you chose, the number of assumptions, the related issues you linked, any likely duplicate, and, if the idea seems to belong in another repository, which one and why.

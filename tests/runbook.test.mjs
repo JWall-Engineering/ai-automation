@@ -38,7 +38,7 @@ test("the runbook names every script and the skill, and each script exists", () 
 
 test("the runbook gives the five states and the search for runs that never started", () => {
   for (const state of ["running", "done", "blocked", "failed", "refused"]) assert.ok(runbook.includes(`\`${state}\``), state);
-  assert.ok(runbook.includes("is:open label:claude-implement,claude-review,claude-test,claude-investigate"));
+  assert.ok(runbook.includes("is:open label:claude-implement,claude-review,claude-test,claude-investigate,claude-refine"));
 });
 
 test("the runbook records the controls audit, one row per attempt", () => {

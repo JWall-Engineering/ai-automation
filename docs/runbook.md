@@ -83,7 +83,7 @@ The comment is short on purpose: its state, a link to the session, and a few lin
 | What happened | What GitHub shows |
 | --- | --- |
 | The run started | The label is gone; the status comment says `running`, with the session's link |
-| It finished | The status comment says `done` and links the draft pull request, the review or the findings |
+| It finished | The status comment says `done` and links the draft pull request, the review or the findings, or for `claude-refine` sums up the edited issue |
 | It failed | The status comment says `failed`, why, and that applying the label again retries |
 | It would not start | The status comment says `refused` and why: conflicting labels, a labeler who is not a maintainer, a run already in progress, the item changed after labelling, or a fork |
 | It died midway (usage limit, crash) | The status comment still says `running`; the session's link shows what happened |
@@ -93,7 +93,7 @@ The comment is short on purpose: its state, a link to the session, and a few lin
 GitHub cannot show why a run never started. To find those, and runs that are stuck, search each organization for items that still carry a label:
 
 ```
-org:JWall-Engineering is:open label:claude-implement,claude-review,claude-test,claude-investigate
+org:JWall-Engineering is:open label:claude-implement,claude-review,claude-test,claude-investigate,claude-refine
 ```
 
 A label that has sat for more than a few minutes with no status comment is a run that never started. See Troubleshooting.
@@ -114,6 +114,7 @@ ok      label claude-implement
 ok      label claude-review
 ok      label claude-test
 ok      label claude-investigate
+ok      label claude-refine
 ok      agent access
 ok      merge gate
 ok      tag gate
