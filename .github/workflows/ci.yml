@@ -96,6 +96,7 @@ jobs:
           fi
       - name: Check each tool it installs
         run: |
+          jq -e '.disableAllHooks == true and (.claudeMdExcludes | index("**/CLAUDE.md"))' /etc/claude-code/managed-settings.json
           terraform version | grep -E '^Terraform v1\.14\.'
           tflint --version | grep -F 'TFLint version 0.66.0'
           shellcheck --version | grep -F 'ShellCheck'

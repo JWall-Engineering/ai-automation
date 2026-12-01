@@ -5,7 +5,8 @@
 # result as a snapshot; it must finish within about five minutes.
 #
 # It installs what the repositories' checks need and the sandbox lacks:
-# Terraform, tflint and shellcheck. The sandbox already has git, gh, jq,
+# Terraform, tflint and shellcheck. It also writes Claude Code's managed
+# settings (see below). The sandbox already has git, gh, jq,
 # Node.js 22, Python with uv, and Docker.
 #
 # One tool that fails to install must not break every run, so a failure is
@@ -103,6 +104,44 @@ install_shellcheck() {
   report installed "shellcheck"
 }
 
+# Claude Code's managed settings, which no file in a repository can override.
+# A run on a pull request starts at its head, so without them the head's
+# CLAUDE.md loads and its .claude/settings.json hooks run before the protocol
+# (pilot, task 6, row 9). The protocol reads a repository's rules itself, from
+# its default branch (step 7), so excluding them here loses nothing.
+MANAGED_SETTINGS=/etc/claude-code/managed-settings.json
+
+managed_settings() {
+  cat <<'JSON'
+{
+  "disableAllHooks": true,
+  "claudeMdExcludes": [
+    "**/CLAUDE.md",
+    "**/CLAUDE.local.md",
+    "**/AGENTS.md",
+    "**/.claude/rules/**"
+  ]
+}
+JSON
+}
+
+write_managed_settings() {
+  local wanted
+  wanted="$(managed_settings)"
+  if [[ -f "$MANAGED_SETTINGS" && "$(cat "$MANAGED_SETTINGS")" == "$wanted" ]]; then
+    report present "managed settings"
+    return 0
+  fi
+  mkdir -p "$(dirname "$MANAGED_SETTINGS")" || return 1
+  printf '%s\n' "$wanted" > "$MANAGED_SETTINGS" || return 1
+  chmod 0644 "$MANAGED_SETTINGS" || return 1
+  report installed "managed settings"
+}
+
+write_managed_settings || {
+  report FAILED "managed settings"
+  failed=1
+}
 install_terraform || {
   report FAILED terraform
   failed=1
