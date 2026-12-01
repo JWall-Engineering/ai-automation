@@ -19,3 +19,7 @@ test("the managed settings exclude every repository's CLAUDE.md, AGENTS.md and r
   }
   assert.match(setup, /"claudeMdExcludes"/);
 });
+
+test("the managed settings block skills, agents and MCP servers from repository and user sources", () => {
+  assert.match(setup, /"strictPluginOnlyCustomization": true/);
+});
