@@ -168,20 +168,24 @@ App's permissions include `contents: write`, `pull_requests: write`,
 - "You may maintain no more than one free machine account in addition to your
   free Personal Account."
 
-**Not yet known.** Each is checked in the pilot before the wider rollout. The
-builder applies the fallback and carries on; where the table says so, the
-finding goes back to the owner before anything else is onboarded.
+**Settled in the pilot** (plan 02, 2026-11-30 to 2026-12-01; evidence in the pilot's ledger).
 
-| # | Unknown | Fallback | Back to the owner when |
+| # | Unknown | Found | What changed because of it |
 | --- | --- | --- | --- |
-| 1 | Whether a cloud session acts as the agent account once claude.ai's GitHub connection is that account | None | It does not. The picked hardening fails, and the choice is then the owner's click on every deployment and merge, or instructions alone |
-| 2 | Which setting lets only the owner merge into `main`, with no extra step for the owner | Classic branch protection that restricts pushes to the owner; then a second ruleset with "Restrict updates" and the owner as its bypass actor | Neither holds without an extra step for the owner |
-| 3 | What a session is told about its event (item, label, sender) | The protocol's scan: try to claim each labeled item, oldest first, until one claim succeeds | Never; the scan is enough |
-| 4 | Whether a routine can exist with no schedule (the create call requires `cron_expression` or `run_once_at`) | A one-off run date far in the future, if triggers keep firing with it | The API cannot make an event-only routine, so each would be made by hand |
-| 5 | The event name for a label on a draft pull request | List every name that fires | Never |
-| 6 | How to build a session's link from inside it (`CLAUDE_CODE_REMOTE_SESSION_ID` is documented; the URL form is not) | The status comment names the routine and the start time instead | Never |
-| 7 | What the agent account can still do that it never should (the controls audit) | None needed | Always: the owner reads the audit before the hub is onboarded |
-| 8 | Whether `raw.githubusercontent.com` is reachable on the Limited network level | Add that one host to the environment's allowed domains | It is still unreachable: the choice is then the protocol inside every prompt, or the home repository attached to every routine |
+| 1 | Whether a session acts as the agent account | Yes: `gh api user` prints the agent's login, and every comment is the agent's | Nothing |
+| 2 | Which setting lets only the owner merge | Classic branch protection restricting pushes to the owner; the owner merges with a plain `gh pr merge --squash` | `prepare-repo.sh` writes it |
+| 3 | What a session is told about its event | The event name, the repository, and the item's number and link; not the label or who applied it | The protocol reads both from the timeline |
+| 4 | Whether a routine can have no schedule | Yes: `create` accepts neither `cron_expression` nor `run_once_at`, and the triggers fire it | Nothing. The claude.ai page will not leave a routine with no trigger, so remove triggers only through the API or with a placeholder schedule (#49) |
+| 5 | The event for a label on a draft pull request | `pull_request.labeled` with the draft variant fires | Nothing |
+| 6 | The session link | `https://claude.ai/code/<CLAUDE_CODE_REMOTE_SESSION_ID>` opens the session for the owner. Whether it opens for anyone signed out is **still to check**, carried into plan 03 | The protocol builds the link from that variable |
+| 7 | The controls audit | Every GitHub gate held; an agent can still start a workflow and push a changed workflow file to its own branch. The owner read and accepted it | Plan 03 must address workflow changes |
+| 8 | Whether `raw.githubusercontent.com` is reachable on Limited | Yes | Nothing |
+
+Found on the way, beyond the eight:
+- **The cloud proxy refuses GraphQL and some REST paths** (#24). Every instruction uses REST.
+- **A session stayed subscribed to the pull request it opened, and acted on a later review comment with no label** (#58). The routine now sets `autofix_on_pr_create: false`.
+- **A pull request's own `CLAUDE.md` and hooks run before the protocol.** Only the trigger's author clause keeps strangers out. An instruction was added (#66), and a real control is tracked in #67.
+- **`/sync` can't update a trigger's filter** (#49).
 
 A run that cannot comment, change labels or open a draft pull request through
 the proxy also stops the rollout and goes back to the owner.

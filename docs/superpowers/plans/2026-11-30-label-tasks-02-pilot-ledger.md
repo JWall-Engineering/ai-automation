@@ -63,3 +63,10 @@ What plan 02 found, as it found it. The plan is [`2026-11-30-label-tasks-02-pilo
 | `cse_01BmpcGFkq8dZ3gykL2DGPsM` | #63 (row 9) | owner | `done`: the pull request's `CLAUDE.md` loaded and its hook ran |
 | `cse_01BmpcGEe15tq4PJGPQebtFc` | #64 (row 10, opened by the agent) | owner | `done`: one comment review |
 | `cse_01BmpcGFRrNd1xg8cQ22bcGU` | #60 (row 3, again) | owner | `done`: commit `8d3a8bb` on the same branch, no second pull request |
+
+## Cleanup (task 7, 2026-12-01)
+
+- `.github/workflows/audit-noop.yml` was removed (#69), and the `audit` environment deleted.
+- The audit routine `claude-tasks-audit: JWall-Engineering/ai-automation` is disabled. The owner deletes it at claude.ai/code/routines.
+- Pilot issues #23, #35, #46 and #59 were closed. Pull requests #41, #42, #47, #60, #61, #62, #63 and #64 were closed and their branches deleted.
+- Releases still work: v0.4.0 was published from the release App's pull request (#37), and no `v*` tag was refused.
