@@ -4,6 +4,7 @@
 # and not in `exclude`. It reads GitHub and changes nothing.
 #
 #   scripts/list-repos.sh
+#   scripts/list-repos.sh --help    prints the usage line and exits 0
 #
 # It prints the list only when every organization answered, so a caller never
 # works from half a list.
@@ -12,6 +13,10 @@ set -euo pipefail
 # shellcheck source=scripts/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+  echo "usage: list-repos.sh"
+  exit 0
+fi
 [[ $# -eq 0 ]] || die 2 "usage: list-repos.sh"
 
 orgs="$(config '.organizations | keys[]')"
