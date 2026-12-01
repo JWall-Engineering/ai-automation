@@ -1,7 +1,7 @@
 {
   "home": "JWall-Engineering/ai-automation",
   "owner": "jwallace145",
-  "agent": "",
+  "agent": "jwall-engineering-agent",
   "organizations": {
     "JWall-Engineering": { "release_app": "jwall-engineering-releases" },
     "Jaws-Platform": { "release_app": "jaws-platform-release-bot" },

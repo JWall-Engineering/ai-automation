@@ -20,7 +20,8 @@ None blocks plan 01. All block plan 02.
 
 - [x] Run `scripts/apply-repo-settings.sh` for `ai-automation`. Done on
       2026-11-30, by Claude at the owner's request, as a one-off.
-- [ ] Create the agent account, with two-factor authentication on.
+- [x] Create the agent account, with two-factor authentication on. Done on
+      2026-11-30: `jwall-engineering-agent`.
 - [ ] Install the Claude GitHub App (`github.com/apps/claude`) on the four
       organizations. Its button is "Install & Authorize", which links
       claude.ai to GitHub as whoever clicks it, so this comes before the next
