@@ -72,7 +72,7 @@ The run rewrites the issue into the repository's form sections, adds the type la
 
 ## Reading a run's status
 
-Each run posts one status comment on the item, from the agent account, and edits it as it goes. Once it starts work it also assigns the agent account to the item, so the item and its board card show who is on it. Its state is one of `running`, `done`, `blocked`, `failed` and `refused`. `blocked` means the agent stopped on purpose and needs something from you: the comment says what.
+Each run posts one status comment on the item, from the agent account, and edits it as it goes. Once it starts work it also assigns the agent account to the item, so the item and its board card show who is on it. The exception is `claude-refine`: refined issues are left unassigned, since nobody is working on them yet. Its state is one of `running`, `done`, `blocked`, `failed` and `refused`. `blocked` means the agent stopped on purpose and needs something from you: the comment says what.
 
 The comment is short on purpose: its state, a link to the session, and a few lines. Its last line, like the last line of everything the agent posts, is a small footer with the model, the effort, when the run started and how long it took, such as `claude-opus-5-5 · effort medium · started 2026-12-01 03:39 UTC · 59 s`. A model or an effort that does not match the config shows its expected value, such as `(expected medium)`. The detail is in the draft pull request's description, the review or the findings comment, each of which links the session too. The agent posts no progress updates.
 

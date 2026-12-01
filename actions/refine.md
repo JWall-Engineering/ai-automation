@@ -1,6 +1,6 @@
 # `claude-refine`
 
-Turn a rough issue into a complete one, written the way the repository's issue forms ask, so it can be acted on later. The maintainer often files these from a phone, in a few words. You edit the issue's title, body and type label, and change nothing else.
+Turn a rough issue into a complete one, written the way the repository's issue forms ask, so it can be acted on later. The maintainer often files these from a phone, in a few words. You edit the issue's title, body and type label, and change nothing else. Assign no one, yourself included, as step 6 of the protocol says.
 
 ## On an issue
 

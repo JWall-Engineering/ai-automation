@@ -101,3 +101,7 @@ test("the runbook says how to file and refine an idea from Slack", () => {
   assert.match(runbook, /from a computer/i);
   assert.match(runbook, /auto-add/i);
 });
+
+test("the runbook says refined issues are left unassigned", () => {
+  assert.match(runbook, /refined issues? (is|are) left unassigned/i);
+});
