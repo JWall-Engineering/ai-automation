@@ -129,6 +129,51 @@ A deployment environment passes `deploy gate` only with you as its required revi
 
 Before onboarding a repository that has cloud roles, list here which subjects its roles trust (a pull request, `main`, a tag, an environment) beside what an agent's branch can produce. See Security model.
 
+### A new repository, step by step
+
+For a repository in an organization that's already set up. About ten minutes, most of it waiting. Everything marked **you** is yours; ask Claude Code for the rest.
+
+1. **Create it from the template** (`JWall-Engineering/repository-template`), so it gets an `AGENTS.md`, the issue forms, the conventions and a settings script. Merge one pull request and let CI run once; the settings script needs CI's check names. **You** run its `scripts/apply-repo-settings.sh`.
+2. **If it deploys** (any job with `environment:`), give each environment you as required reviewer, deploying from `main` only:
+   - With a settings script, add the reviewer to the environment's `PUT` body there, as the hub (`platform` #66) and `jaws` (#383) do, and run the script.
+   - Without one, **you** run:
+
+     ```sh
+     gh api -X PUT repos/<owner>/<repo>/environments/<name> --input - <<JSON
+     { "reviewers": [{ "type": "User", "id": $(gh api user --jq .id) }], "prevent_self_review": false,
+       "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
+     JSON
+     ```
+
+   - An environment that only holds keys for `main` and deploys nothing (like the hub's `release`) needs no reviewer. List its name under `gates.secrets_environments` in `config/tasks.json` instead.
+3. **Release secrets** (JWall-Engineering): `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` reach only the repositories ticked on them. **You** tick the new repository on both, at the organization's Settings → Secrets and variables → Actions, or Release Please fails (#86).
+4. **You run** `scripts/prepare-repo.sh <owner>/<repo>` from this repository. Every line of its check must be `ok`.
+5. **Ask Claude Code for** `/sync <owner>/<repo>`. Its table must show the routine `created` and two triggers.
+6. **Board:** if the organization's board auto-adds from named repositories only, add this one to its auto-add workflow (#54).
+7. **Try it:** file an issue with a question about the repository, wait ten seconds, then apply `claude-investigate`. The status comment should end `done` within a few minutes. Close the issue.
+
+A private repository, or one whose content shouldn't reach a cloud session, goes under `exclude` in `config/tasks.json` instead; `scripts/list-repos.sh` then skips it.
+
+### A new organization, step by step
+
+About thirty minutes. Most steps are yours, because they use your organization-owner rights.
+
+1. **Config:** add the organization as `organizations.<Org>` in `config/tasks.json`, through a pull request:
+
+   ```json
+   "<Org>": { "release_app": "<release-app-slug>", "board": { "number": 1, "title": "<Board name>" } }
+   ```
+
+   `release_app` is the slug of the organization's release App (the tag gate exempts it); leave out `board` if it has none. Merge it, then `scripts/list-repos.sh` lists the organization's repositories.
+2. **You** create the release App and its secrets, as the other organizations have them. Prefer keeping the keys in a `release` environment per repository (#85) over organization secrets that every branch can read.
+3. **You** create a board, if the organization should have one, with the Status columns `BACKLOG`, `IN PROGRESS`, `BLOCKED` and `DONE`.
+4. **Install the Claude GitHub App** on the organization (`github.com/apps/claude/installations/new`, "All repositories"), signed in as yourself.
+5. **Then connect claude.ai to GitHub as the agent account again** (One-time setup, step 3). The install in step 4 linked claude.ai to you, and every routine would then act as you. Check afterwards that a run's `gh api user` is the agent's login.
+6. **Each repository:** follow "A new repository, step by step" above, from step 2. `scripts/prepare-repo.sh` with no argument prepares every target at once, and `/sync` with no argument syncs them all.
+7. **Try one action** in one of its repositories, as in step 7 above.
+
+Changing the label list later is different: existing triggers keep their old filters, and `/sync` can't update them (#49). You delete each routine's two triggers at claude.ai/code/routines first, then `/sync` creates them again.
+
 ## Changing what agents do
 
 - **A task's instructions:** edit `actions/` and merge. The change is live for the next run in every repository. Nothing needs syncing.

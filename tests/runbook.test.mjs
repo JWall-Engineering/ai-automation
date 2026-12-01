@@ -105,3 +105,12 @@ test("the runbook says how to file and refine an idea from Slack", () => {
 test("the runbook says refined issues are left unassigned", () => {
   assert.match(runbook, /refined issues? (is|are) left unassigned/i);
 });
+
+test("the runbook has a checklist for a new repository and one for a new organization", () => {
+  const onboarding = runbook.slice(runbook.indexOf("## Onboarding a repository"), runbook.indexOf("## Changing what agents do"));
+  assert.match(onboarding, /^### A new repository, step by step$/m);
+  assert.match(onboarding, /^### A new organization, step by step$/m);
+  for (const needed of ["prepare-repo.sh", "/sync", "required reviewer", "RELEASE_BOT_", "claude-investigate", "organizations.", "Install the Claude GitHub App", "as the agent account", "release_app", "board"]) {
+    assert.ok(onboarding.includes(needed), needed);
+  }
+});
