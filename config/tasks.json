@@ -54,6 +54,6 @@
   "gates": {
     "tag_ruleset": "release-tags",
     "tag_pattern": "refs/tags/v*",
-    "secrets_environments": ["release"]
+    "secrets_environments": ["release", "prod-rollout"]
   }
 }
