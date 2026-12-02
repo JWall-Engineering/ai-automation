@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.5.0...v0.6.0) (2026-12-02)
+
+
+### Features
+
+* **environment:** block repository skills, agents and mcp servers through managed settings ([#74](https://github.com/JWall-Engineering/ai-automation/issues/74)) ([716d8ab](https://github.com/JWall-Engineering/ai-automation/commit/716d8ab059404e86c035c8bfa75d22d3811200aa))
+* **sync:** accept a secrets environment that deploys from the default branch alone ([#82](https://github.com/JWall-Engineering/ai-automation/issues/82)) ([aa8c0b2](https://github.com/JWall-Engineering/ai-automation/commit/aa8c0b281a83a209f0db62360f65b2224fafa8e7))
+* **sync:** accept the hub's prod-rollout environment without a reviewer ([#99](https://github.com/JWall-Engineering/ai-automation/issues/99)) ([bfed96a](https://github.com/JWall-Engineering/ai-automation/commit/bfed96ad4a75a0ee4fefc9d98b479fbfbdb2b18c))
+
 ## [0.5.0](https://github.com/JWall-Engineering/ai-automation/compare/v0.4.0...v0.5.0) (2026-12-01)
 
 
