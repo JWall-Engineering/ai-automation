@@ -121,7 +121,7 @@ ok      tag gate
 ok      deploy gate prod
 ```
 
-A deployment environment passes `deploy gate` only with you as its required reviewer. An environment listed in `gates.secrets_environments` (the hub's `release`) holds keys for jobs on the default branch and deploys nothing. It passes `secrets gate` instead, when it deploys from the default branch alone.
+A deployment environment passes `deploy gate` only with you as its required reviewer. An environment listed in `gates.secrets_environments` passes `secrets gate` instead, when it deploys from the default branch alone. It needs no reviewer because only a job on the default branch reaches it: the hub's `release` holds keys and deploys nothing, and the hub's `prod-rollout` runs a release's jobs after its one approval, from the release workflow alone, which only your merge starts (#87).
 
 `MISSING agent access` straight after a first run usually means the invitation has not been accepted yet. A `deploy gate` line appears only for a repository with a deployment environment. It is `MISSING` until that repository's own `scripts/apply-repo-settings.sh` makes you a required reviewer of the environment; `prepare-repo.sh` never touches an environment.
 
@@ -241,8 +241,8 @@ An agent is the agent account: the write role on one repository, reached through
 | Role or secret | Trusts or is held by | Reachable from an agent's branch |
 | --- | --- | --- |
 | The plan roles (infra, data access, monitoring, bots, Databricks, sites) | `pull_request` | **Yes**, by any pull request's CI, by design. They read Terraform state and the Databricks client secret |
-| The apply roles | `environment:prod` | No. `prod` deploys from `main` only, and the owner is its required reviewer (`platform` #66) |
-| `LIVE_APP_PRIVATE_KEY` | `prod` only | No |
+| The apply roles | `environment:prod`. The infra, monitoring and email apply roles also trust `environment:prod-rollout` (#87) | No. `prod` deploys from `main` only, and the owner is its required reviewer (`platform` #66). `prod-rollout` deploys from `main` only, has no reviewer, and only the release workflow names it, which runs on a push to `main`: a release stops once, at the foundation's apply in `prod` |
+| `LIVE_APP_PRIVATE_KEY` | `prod` (the rollback) and `prod-rollout` (the release's `live` job) | No |
 | `RELEASE_BOT_CLIENT_ID`, `RELEASE_BOT_PRIVATE_KEY` | The `release` environment: `main` only, no reviewer. The organization's copies no longer reach the hub (ai-automation #79, Jaws v0.89.0) | No. Verified: Release Please succeeds from the environment alone |
 | `UPGRADES_APP_PRIVATE_KEY` | The `release` environment. Jaws v0.90.0 takes it under that name, and the repository secret is deleted (#79) | No. Verified: the upgrade mints its App token from the environment alone |
 | `COMMENTS_APP_PRIVATE_KEY` | A repository secret that pull request CI needs | **Yes**, accepted: that App only posts and edits comments |
